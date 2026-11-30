@@ -1,0 +1,24 @@
+from django.contrib import admin
+from django.http import JsonResponse
+from django.urls import include, path
+
+
+def health_liveness(request):
+    return JsonResponse({'status': 'ok'})
+
+
+def health_readiness(request):
+    from django.db import connection
+    try:
+        connection.ensure_connection()
+        return JsonResponse({'status': 'ok', 'db': 'ok'})
+    except Exception as exc:
+        return JsonResponse({'status': 'error', 'db': str(exc)}, status=503)
+
+
+urlpatterns = [
+    path('django-admin/', admin.site.urls),
+    path('health/', health_liveness),
+    path('health/ready/', health_readiness),
+    path('api/auth/', include('usuarios.urls')),
+]
