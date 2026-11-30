@@ -18,7 +18,21 @@ services:
       redis:
         condition: service_healthy
 
-  # frontend: agregar en Fase 2 (Spec 01)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    volumes:
+      - ./frontend/src:/app/src
+      - nextjs_cache:/app/.next
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=3072"
+      BACKEND_URL: "http://backend:8000"
+    depends_on:
+      - backend
 
   db:
     image: pgvector/pgvector:pg16
@@ -52,3 +66,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  nextjs_cache:
