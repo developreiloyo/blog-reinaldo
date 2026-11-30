@@ -1,0 +1,137 @@
+# ── PRODUCCIÓN — 31.97.252.158 ────────────────────────────────────────────
+# Reemplazar yourdomain.com por el dominio real antes del primer deploy.
+# Imágenes pre-construidas desde GHCR — nunca usar --build en producción.
+# Deploy: git pull && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+
+services:
+
+  traefik:
+    image: traefik:v3.0
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.email=eagleconsultoria2025@gmail.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # HTTP → HTTPS (301)
+      - "traefik.http.routers.http-catchall.rule=hostregexp(`{host:.+}`)"
+      - "traefik.http.routers.http-catchall.entrypoints=web"
+      - "traefik.http.routers.http-catchall.middlewares=redirect-https"
+      - "traefik.http.middlewares.redirect-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-https.redirectscheme.permanent=true"
+      # www → apex (308)
+      - "traefik.http.middlewares.www-to-apex.redirectregex.regex=^https://www\\.(.*)"
+      - "traefik.http.middlewares.www-to-apex.redirectregex.replacement=https://$${1}"
+      - "traefik.http.middlewares.www-to-apex.redirectregex.permanent=true"
+
+  backend:
+    image: ghcr.io/developreiloyo/blog-reinaldo-backend:${IMAGE_TAG:-latest}
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: core.settings.prod
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # www → apex
+      - "traefik.http.routers.backend-www.rule=Host(`www.yourdomain.com`)"
+      - "traefik.http.routers.backend-www.entrypoints=websecure"
+      - "traefik.http.routers.backend-www.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.backend-www.middlewares=www-to-apex"
+      - "traefik.http.routers.backend-www.service=noop@internal"
+      # Rutas del backend (prioridad alta)
+      - "traefik.http.routers.backend.rule=Host(`yourdomain.com`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/django-admin`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.backend.priority=10"
+      - "traefik.http.services.backend.loadbalancer.server.port=8000"
+
+  frontend:
+    image: ghcr.io/developreiloyo/blog-reinaldo-frontend:${IMAGE_TAG:-latest}
+    env_file: .env
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=3072"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`yourdomain.com`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.frontend.priority=1"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+
+  db:
+    image: pgvector/pgvector:pg16
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  celery:
+    image: ghcr.io/developreiloyo/blog-reinaldo-backend:${IMAGE_TAG:-latest}
+    command: celery -A core worker -l info --concurrency=2
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: core.settings.prod
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  celery-beat:
+    image: ghcr.io/developreiloyo/blog-reinaldo-backend:${IMAGE_TAG:-latest}
+    command: celery -A core beat -l info
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: core.settings.prod
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  letsencrypt:
