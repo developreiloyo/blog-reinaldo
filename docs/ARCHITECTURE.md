@@ -3,34 +3,22 @@
 > Este documento se completa a medida que se implementa cada spec.
 > No documentar lo que aún no existe.
 
-## Infraestructura (3 nodos)
+## Infraestructura
 
 ```
-Internet
-    │
-    ▼
-VPS App — Hostinger (Ubuntu 24.04)
-    ├── Traefik  (reverse proxy + SSL)
-    ├── backend  (Django 5 + Gunicorn)
-    ├── frontend (Next.js 16)
-    ├── redis    (Celery broker + cache)
-    └── celery   (worker + beat)
-         │
-         │  POSTGRES_HOST:6432 (pgBouncer)
-         ▼
-VPS DB — Hostinger (Ubuntu 24.04) — dedicado
-    ├── pgBouncer   puerto 6432, session mode
-    │   └── pool → localhost:5432
-    └── PostgreSQL 16
-            ├── extensión: vector (pgvector)
-            └── extensión: uuid-ossp
+31.97.252.158 — VPS Hostinger (único servidor)
+└── Docker Compose
+    ├── traefik    :80/:443   público — reverse proxy + SSL Let's Encrypt
+    ├── backend    :8000      interno — Django 5 + Gunicorn
+    ├── frontend   :3000      interno — Next.js 16
+    ├── db         :5432      interno — PostgreSQL 16 + pgvector
+    ├── redis      :6379      interno — Celery broker + cache
+    └── celery                interno — worker + beat
 ```
 
-**Regla de red:** el puerto 6432 del VPS DB solo acepta conexiones
-desde la IP del VPS App (firewall ufw). PostgreSQL en 5432 nunca
-expuesto externamente.
-
-Setup completo del VPS DB: ver [db-vps-setup.md](db-vps-setup.md).
+**Regla de red:** solo los puertos 80 y 443 están expuestos al exterior.
+PostgreSQL (5432) y Redis (6379) solo accesibles dentro de la red Docker interna.
+Imagen DB: `pgvector/pgvector:pg16` (incluye la extensión vector sin config extra).
 
 ## Estado de specs
 
