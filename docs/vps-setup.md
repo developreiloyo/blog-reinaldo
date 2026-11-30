@@ -55,8 +55,8 @@ Variables críticas a completar en `.env`:
 ```
 SECRET_KEY=<generar con: python3 -c "import secrets; print(secrets.token_urlsafe(50))">
 POSTGRES_PASSWORD=<password seguro>
-ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
-CORS_ALLOWED_ORIGINS=https://yourdomain.com
+ALLOWED_HOSTS=mikai.blog,www.mikai.blog
+CORS_ALLOWED_ORIGINS=https://mikai.blog
 RESEND_API_KEY=re_xxxx
 SENTRY_DSN_BACKEND=...
 ```
@@ -87,8 +87,8 @@ docker compose -f docker-compose.prod.yml exec backend python manage.py createsu
 
 ```bash
 # Health checks
-curl https://yourdomain.com/health/
-curl https://yourdomain.com/health/ready/
+curl https://mikai.blog/health/
+curl https://mikai.blog/health/ready/
 
 # Logs
 docker compose -f docker-compose.prod.yml logs -f

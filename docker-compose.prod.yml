@@ -1,5 +1,5 @@
 # ── PRODUCCIÓN — 31.97.252.158 ────────────────────────────────────────────
-# Reemplazar yourdomain.com por el dominio real antes del primer deploy.
+# Dominio: mikai.blog (apex) — www.mikai.blog redirige 308 al apex.
 # Imágenes pre-construidas desde GHCR — nunca usar --build en producción.
 # Deploy: git pull && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
 
@@ -50,13 +50,13 @@ services:
     labels:
       - "traefik.enable=true"
       # www → apex
-      - "traefik.http.routers.backend-www.rule=Host(`www.yourdomain.com`)"
+      - "traefik.http.routers.backend-www.rule=Host(`www.mikai.blog`)"
       - "traefik.http.routers.backend-www.entrypoints=websecure"
       - "traefik.http.routers.backend-www.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend-www.middlewares=www-to-apex"
       - "traefik.http.routers.backend-www.service=noop@internal"
       # Rutas del backend (prioridad alta)
-      - "traefik.http.routers.backend.rule=Host(`yourdomain.com`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/django-admin`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/django-admin`) || PathPrefix(`/static`))"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=10"
@@ -72,7 +72,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`yourdomain.com`)"
+      - "traefik.http.routers.frontend.rule=Host(`mikai.blog`)"
       - "traefik.http.routers.frontend.entrypoints=websecure"
       - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.frontend.priority=1"

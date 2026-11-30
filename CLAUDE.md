@@ -20,7 +20,7 @@ Foco: plataforma de publicación propia con comentarios moderados, newsletter y 
 | Contenido     | Markdown / MDX renderizado en backend           |
 | Imágenes      | S3-compatible (Cloudflare R2 o MinIO)           |
 | Monitoreo     | Sentry — `sentry-sdk[django]` + `@sentry/nextjs`|
-| Deploy        | Docker Compose + Traefik — VPS Hostinger `31.97.252.158` |
+| Deploy        | Docker Compose + Traefik — VPS `31.97.252.158` — `mikai.blog` |
 
 ---
 
