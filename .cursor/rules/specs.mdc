@@ -1,0 +1,50 @@
+---
+description: Workflow de specs — activar al planificar una feature nueva
+alwaysApply: false
+---
+
+# Workflow de Specs
+
+Cada feature vive en `specs/NN-nombre-feature.md` **antes** de escribir código.
+Un ítem a la vez. No abrir spec nueva sin cerrar la anterior.
+
+## Orden de trabajo actual
+
+1. `specs/01-setup-base.md` — Docker, Django, Next.js, Traefik, dominio
+2. `specs/02-posts.md` — modelo, API pública, renderizado frontend
+3. `specs/03-panel-admin.md` — auth editor, CRUD posts, editor Markdown
+4. `specs/04-comentarios.md` — modelo, moderación, widget frontend
+5. `specs/05-newsletter.md` — suscripción double opt-in, Celery, envíos
+6. `specs/06-seo.md` — JSON-LD Article, sitemap, RSS, OG tags
+7. `specs/07-busca.md` — búsqueda interna (noindex)
+8. `specs/08-pgvector.md` — búsqueda semántica (meses después del lanzamiento)
+
+## Plantilla de spec
+
+```markdown
+# Spec NN — Nombre de la feature
+
+## Estado
+PENDIENTE | EN CURSO | IMPLEMENTADO | DIFERIDO
+
+## Por qué existe
+{{problema que resuelve}}
+
+## Criterio de entrada
+{{qué debe ser cierto para empezar}}
+
+## Fases de implementación
+
+### Fase 1 — {{nombre}}
+- [ ] {{tarea técnica concreta}}
+
+## Decisiones de arquitectura
+{{Por qué X sobre Y}}
+
+## Qué NO hace esta spec
+{{scope negativo explícito}}
+
+## Archivos afectados
+- `backend/posts/models.py`
+- `frontend/src/app/posts/[slug]/page.tsx`
+```

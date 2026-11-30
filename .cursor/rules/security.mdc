@@ -1,0 +1,42 @@
+---
+description: Checklist de seguridad — activar antes de cualquier cambio de backend o infra
+alwaysApply: false
+---
+
+# Security Checklist
+
+## Antes de cualquier cambio de backend o infra
+
+### ISO 27001
+- [ ] ¿El dato configurado está en `.env`? ¿Ningún secreto hardcoded?
+- [ ] ¿Algún campo nuevo expone PII (emails de suscriptores) en respuesta pública?
+- [ ] ¿Todo input del usuario pasa por `validate_*` antes de tocar la base?
+- [ ] ¿El Markdown se sanitiza con `bleach` antes de guardar?
+- [ ] ¿La operación genera log rastreable (quién, cuándo, qué)?
+- [ ] ¿Los permisos son mínimos (least privilege)?
+
+### ISO 22301
+- [ ] ¿El cambio introduce un SPOF?
+- [ ] Si falla el componente nuevo, ¿el blog sigue sirviendo posts (degradación con gracia)?
+- [ ] ¿`restart: unless-stopped` en todos los servicios de `docker-compose.prod.yml`?
+- [ ] ¿Los health checks `/health/` y `/health/ready/` siguen respondiendo 200?
+
+## Configuraciones activas en producción
+- HSTS 1 año
+- `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`
+- CSP nonce-based en `src/middleware.ts`
+- `CORS_ALLOW_ALL_ORIGINS = False` — solo el dominio del blog
+- Redirect HTTP→HTTPS vía Traefik (no Django — `SECURE_SSL_REDIRECT=False`)
+- Redis: `maxmemory 256mb`, `allkeys-lru`
+
+## Anti-spam comentarios
+1. Rate limit 3/min por IP (`comentario` throttle)
+2. Honeypot field en el formulario
+3. Estado inicial `pendiente` — solo se publican tras aprobación manual
+4. Email de notificación al admin por cada comentario nuevo
+
+## Newsletter
+- Double opt-in: token UUID4, expira 48h
+- Nunca enviar a `pendiente` o `dado_de_baja`
+- Link de baja con token único en cada email masivo
+- Rate limit suscripción: 3/hour por IP

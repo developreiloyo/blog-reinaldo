@@ -1,0 +1,51 @@
+---
+description: Convenciones generales del proyecto — se aplican siempre
+alwaysApply: true
+---
+
+# Blog Reinaldo — Convenciones generales
+
+## Proyecto
+Blog personal de Reinaldo Loyo. Stack: Django 5 + DRF (backend) + Next.js 16 App Router (frontend). Deploy en VPS Hostinger con Docker Compose + Traefik.
+
+## Idioma
+- Código (variables, funciones, modelos, comentarios): **inglés**
+- Contenido visible para el usuario: **español / portugués según el post**
+
+## Reglas absolutas
+- Variables de entorno: SIEMPRE en `.env` — nunca hardcoded
+- `DEBUG=False` en producción — sin excepción
+- Uploads: siempre renombrar con `uuid4()` — nunca usar nombre original
+- Imágenes: validar con `magic bytes`, no solo extensión
+- Markdown del usuario: sanitizar con `bleach` antes de guardar (prevenir XSS)
+- Emails de suscriptores: nunca exponer en respuestas públicas de la API
+- Scripts de base de datos: vía `management/commands/` — nunca `/scripts/`
+- Slugs: generados automáticamente desde el título
+
+## Arquitectura por capas (obligatorio)
+- `views.py` / `ViewSet`: solo HTTP — parsear request, delegar, retornar Response
+- `services.py`: lógica de negocio pura — no importar `request`
+- ORM: acceso a base — siempre filtrar por dueño del recurso
+- `core/middleware.py`: auth, logging, headers de seguridad
+- `core/utils.py`: funciones auxiliares sin efecto colateral
+
+**Lógica de negocio NUNCA en `views.py`.**
+
+## Commits
+```
+feat(posts): descripción en presente
+feat(newsletter): ...
+feat(comentarios): ...
+feat(admin): ...
+fix(area): qué se corrige
+chore(area): mantenimiento
+```
+Commits separados por área. No mezclar frontend + backend.
+
+## Lo que NO hacer
+- Nunca `CORS_ALLOW_ALL_ORIGINS = True` en producción
+- Nunca aprobar comentarios automáticamente
+- Nunca renderizar Markdown sin sanitizar
+- Nunca devolver 200 para slug inexistente
+- Nunca exponer emails de suscriptores en la API pública
+- Nunca compartir DB, Redis o red Docker con otros proyectos (DescubraSul)

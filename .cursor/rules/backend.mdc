@@ -1,0 +1,57 @@
+---
+description: Reglas para el backend Django — modelos, serializers, viewsets, Celery
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Backend Django — Reglas
+
+## Apps y responsabilidades
+```
+backend/
+├── core/          # Settings, middleware, validators, utils compartidos
+├── posts/         # Post, Tag, Categoria, Serie
+├── comentarios/   # Comentario — estado pendiente/aprobado/rechazado
+├── newsletter/    # Suscriptor, Envio, tasks Celery
+└── usuarios/      # User customizado — solo editor/superadmin, sin registro público
+```
+
+## Modelos — convenciones
+- `slug`: siempre `unique=True`, generado automáticamente en `save()` si está vacío
+- `created_at` / `updated_at`: en todo modelo (`auto_now_add` / `auto_now`)
+- Campos de texto editables: pasar por `validate_*` en el serializer antes de guardar
+- Markdown: guardar crudo + versión HTML sanitizada como campo separado (`content_html`)
+
+## Patrón obligatorio en ViewSets del panel admin
+```python
+def get_queryset(self):
+    return Modelo.objects.filter(usuario=self.request.user)
+```
+
+## Comentarios — reglas de negocio
+- Estado inicial: siempre `pendiente` — nunca aprobar automáticamente
+- Honeypot field en el serializer: si llega con valor → rechazar silenciosamente
+- Email del comentarista: nunca exponer en la lista pública
+
+## Newsletter — reglas de negocio
+- Double opt-in obligatorio: token UUID4, expira 48 horas
+- Nunca enviar a suscriptores en estado `pendiente` o `dado_de_baja`
+- `Suscriptor.email`: `unique=True`
+- Envíos masivos: siempre vía Celery task — nunca en el request/response cycle
+
+## Rate limiting (core/throttles.py)
+| Ámbito       | Límite   | Endpoint                    |
+|--------------|----------|-----------------------------|
+| `anon`       | 60/min   | Todos los endpoints públicos|
+| `user`       | 200/min  | Endpoints con JWT           |
+| `auth`       | 5/15min  | Login, refresh              |
+| `comentario` | 3/min    | POST /api/posts/{slug}/comentarios/ |
+| `newsletter` | 3/hour   | POST /api/newsletter/suscribir/     |
+
+## Checklist antes de crear un endpoint nuevo
+- [ ] Separación de capas respetada
+- [ ] Throttle configurado si es necesario
+- [ ] Queryset filtra por `request.user` si los datos son privados
+- [ ] Validación `validate_*` en el serializer
+- [ ] Markdown sanitizado si el campo acepta contenido del usuario
+- [ ] Emails de suscriptores no expuestos en respuestas públicas

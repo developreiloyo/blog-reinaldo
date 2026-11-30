@@ -1,0 +1,60 @@
+---
+description: Reglas para el frontend Next.js — componentes, páginas, metadata, SEO
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend Next.js — Reglas
+
+## Stack
+Next.js 16 (App Router) + TypeScript + Tailwind CSS + Zustand + TanStack Query.
+
+## Estructura de rutas
+```
+/                          # Home: posts recientes
+/posts/{slug}              # Post individual (SSR)
+/categorias/{slug}         # Posts por categoría
+/tags/{slug}               # Posts por tag
+/series/{slug}             # Serie de posts
+/sobre                     # Sobre mí
+/newsletter                # Landing de suscripción
+/busca                     # Búsqueda — siempre noindex
+/admin/                    # Panel admin — route group (panel)
+/admin/login               # Auth — fuera del route group
+```
+
+## Proxy BFF
+Toda llamada al Django va por `/api/proxy/[...path]/route.ts`.
+- Inyecta `Authorization: Bearer` automáticamente desde cookies httpOnly
+- Token expirado → intenta refresh silencioso antes de retornar 401
+- Rutas públicas (sin auth): `posts`, `categorias`, `tags`, `series`, `newsletter/suscribir`
+
+## SEO — reglas obligatorias
+- `generateMetadata()` en cada `page.tsx` público
+- JSON-LD `Article` en `/posts/{slug}` — solo con datos reales
+- `seo_title` máx 60 chars, `seo_description` máx 160 chars
+- Categorías y tags sin posts: `robots: { index: false, follow: true }`
+- `/busca`: siempre `robots: { index: false }`
+- 404 real si slug no existe — nunca devolver 200 con "En breve"
+- RSS feed referenciado en el `<head>`:
+  ```tsx
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+  ```
+
+## Tailwind — Caveat v4
+Tokens `@theme` no siempre generan clases utilitarias.
+Usar hex directo para elementos críticos: `bg-[#{{color}}]`, `text-[#{{color}}]`.
+Clases estándar (`bg-slate-100`) como fallback seguro.
+
+## Container y espaciado
+`max-w-[1280px] mx-auto` | Gutter: `px-4 md:px-8` | Ritmo: 8px
+
+## Comentarios — widget
+- Cargar lazy (no bloquear FCP del post)
+- Estado: solo mostrar comentarios aprobados
+- Formulario: incluir honeypot field oculto con CSS (no `display:none` — los bots lo detectan)
+
+## Panel admin
+- Route group `admin/(panel)/` con `AdminNavbar` en `layout.tsx`
+- `/admin/login` fuera del grupo — sin ese layout
+- Guard de auth en `middleware.ts`: redirect a `/admin/login` si no hay token válido
