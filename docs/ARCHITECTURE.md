@@ -6,7 +6,7 @@
 ## Infraestructura
 
 ```
-31.97.252.158 — VPS Hostinger (único servidor)
+189.24.30.80 — VPS Hostinger (único servidor)
 └── Docker Compose
     ├── traefik    :80/:443   público — reverse proxy + SSL Let's Encrypt
     ├── backend    :8000      interno — Django 5 + Gunicorn

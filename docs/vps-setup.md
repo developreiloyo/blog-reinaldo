@@ -1,4 +1,4 @@
-# VPS Setup — 31.97.252.158
+# VPS Setup — 189.24.30.80
 
 Setup inicial del VPS Hostinger donde corre todo el proyecto en Docker Compose.
 Ubuntu 24.04.
@@ -8,7 +8,7 @@ Ubuntu 24.04.
 ## 1. Acceso y actualización
 
 ```bash
-ssh root@31.97.252.158
+ssh root@189.24.30.80
 apt update && apt upgrade -y
 ```
 

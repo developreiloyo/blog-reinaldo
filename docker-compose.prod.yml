@@ -1,4 +1,4 @@
-# ── PRODUCCIÓN — 31.97.252.158 ────────────────────────────────────────────
+# ── PRODUCCIÓN — 189.24.30.80 ────────────────────────────────────────────
 # Dominio: mikai.blog (apex) — www.mikai.blog redirige 308 al apex.
 # Imágenes pre-construidas desde GHCR — nunca usar --build en producción.
 # Deploy: git pull && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
