@@ -11,7 +11,8 @@ Foco: plataforma de publicación propia con comentarios moderados, newsletter y 
 |---------------|-------------------------------------------------|
 | Backend       | Django 5 + DRF                                  |
 | Tareas        | Celery + Redis                                  |
-| Base de datos | PostgreSQL                                      |
+| Base de datos | PostgreSQL 16 + pgvector (VPS DB dedicado Hostinger) |
+| Pool           | pgBouncer — session mode, puerto 6432           |
 | Frontend      | Next.js 16 (App Router) + TypeScript            |
 | Estilos       | Tailwind CSS                                    |
 | Estado        | Zustand + TanStack Query                        |
@@ -20,7 +21,8 @@ Foco: plataforma de publicación propia con comentarios moderados, newsletter y 
 | Contenido     | Markdown / MDX renderizado en backend           |
 | Imágenes      | S3-compatible (Cloudflare R2 o MinIO)           |
 | Monitoreo     | Sentry — `sentry-sdk[django]` + `@sentry/nextjs`|
-| Deploy        | Docker Compose + Traefik (VPS Hostinger nuevo)  |
+| Deploy App    | Docker Compose + Traefik (VPS App — Hostinger)  |
+| Deploy DB     | PostgreSQL directo (VPS DB — Hostinger)         |
 
 ---
 
