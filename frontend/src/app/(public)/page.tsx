@@ -4,53 +4,55 @@ import { articles, lines, lineBySlug, works } from '@/lib/site'
 export default function HomePage() {
   const featured = articles[0]
   const line = lineBySlug(featured.line)
+  const meta = line ? `${line.name} — ${featured.date}` : featured.date
 
   return (
-    <div className="mx-auto max-w-[960px] px-4 pb-8 md:px-8">
-      <p className="max-w-xs text-sm leading-6">
+    <div className="shell py-16">
+      <p className="max-w-sm text-sm leading-6">
         Soy Reinaldo Loyo. Escribo sobre tecnología, crecimiento personal e idiomas.
       </p>
-      <ul className="mt-4 flex flex-wrap gap-2">
+      <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
         {lines.map((item) => (
           <li key={item.slug}>
-            <Link href={`/categorias/${item.slug}`} className="rounded-full border border-[#E4E4E4] px-2.5 py-1 text-xs text-[#6F6F6F]">
+            <Link href={`/categorias/${item.slug}`} className="tag">
               {item.name}
             </Link>
           </li>
         ))}
       </ul>
 
-      <article className="mt-20 max-w-xl">
-        <h1 className="font-[family-name:var(--font-lora)] text-5xl font-normal leading-[1.05] tracking-tight md:text-6xl">
-          <Link href={`/posts/${featured.slug}`}>{featured.title}</Link>
-        </h1>
-        {line ? <p className="mt-5 text-sm text-[#9A5B4A]">{line.name}</p> : null}
-        <p className="mt-2 text-sm text-[#8A8A8A]">{featured.date}</p>
+      <article className="mt-20 grid items-end gap-8 border-t border-[var(--line)] pt-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <div className="aspect-[16/10] bg-[var(--muted)]" role="img" aria-label="Espacio para la portada" />
+        <div>
+          <p className="meta">{meta}</p>
+          <h1 className="display mt-4 text-4xl md:text-6xl">
+            <Link href={`/posts/${featured.slug}`} className="hover:text-[var(--accent)]">
+              {featured.title}
+            </Link>
+          </h1>
+          <p className="mt-5 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{featured.excerpt}</p>
+          <Link href={`/posts/${featured.slug}`} className="btn-line btn-line-arrow mt-8">
+            Leer más
+          </Link>
+        </div>
       </article>
 
-      <hr className="my-14 border-[#E6E6E6]" />
-
-      <section>
-        <h2 className="text-sm">Portafolio</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-[140px_140px_minmax(0,1fr)] sm:items-start">
+      <section className="mt-20">
+        <h2 className="meta">Portafolio</h2>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {works.slice(0, 2).map((work) => (
-            <Link key={work.slug} href="/portafolio" className="block bg-[#E7E2D8]" aria-label={work.title}>
-              <span className="block aspect-[5/4]" />
+            <Link key={work.slug} href="/portafolio" className="group block border border-[var(--line)]">
+              <span className="block aspect-[16/10] bg-[var(--muted)]" />
+              <span className="block p-6">
+                <span className="meta">{work.year}</span>
+                <span className="display mt-2 block text-2xl group-hover:text-[var(--accent)]">{work.title}</span>
+              </span>
             </Link>
           ))}
-          <div className="space-y-4 text-sm leading-5">
-            {works.slice(0, 2).map((work) => (
-              <p key={work.slug}>
-                <Link href="/portafolio" className="hover:underline">
-                  {work.title}
-                </Link>
-              </p>
-            ))}
-            <Link href="/portafolio" className="inline-block text-[#6F6F6F] hover:underline">
-              Ver todo el trabajo
-            </Link>
-          </div>
         </div>
+        <Link href="/portafolio" className="btn-line btn-line-arrow mt-6">
+          Ver todo
+        </Link>
       </section>
     </div>
   )

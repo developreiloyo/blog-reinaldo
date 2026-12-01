@@ -19,10 +19,11 @@ export default async function LinePage({ params }: { params: Promise<Params> }) 
   const items = articlesByLine(line.slug)
 
   return (
-    <div className="mx-auto max-w-[960px] px-4 pb-8 md:px-8">
-      <h1 className="font-[family-name:var(--font-lora)] text-4xl font-normal">{line.name}</h1>
+    <div className="shell py-16">
+      <p className="meta">Línea</p>
+      <h1 className="display mt-3 text-4xl md:text-5xl">{line.name}</h1>
       {items.length === 0 ? (
-        <p className="mt-8 text-sm text-[#6F6F6F]">Todavía no hay artículos en esta línea.</p>
+        <p className="mt-8 text-sm text-[var(--muted-foreground)]">Todavía no hay artículos en esta línea.</p>
       ) : (
         <ul className="mt-10">
           {items.map((article) => (

@@ -1,7 +1,25 @@
 # Blog Reinaldo — CLAUDE.md
 
-Blog personal de Reinaldo Loyo. Contenido mixto: tecnología, proyectos, reflexiones y emprendimiento.
+Blog personal de Reinaldo Loyo en `mikai.blog`. Contenido: tecnología, proyectos, reflexiones y emprendimiento.
 Foco: plataforma de publicación propia con comentarios moderados, newsletter y panel de administración.
+
+Este sitio no es un marketplace, una vitrina de empresas ni un panel de comerciantes. Esas piezas pertenecen a DescubraSul y no se traen acá. El stack de abajo ya está decidido: no se reemplaza por Markdown en el repo ni por un CMS headless.
+
+Las categorías las define el modelo. No hay un enum fijo de pilares. Cada post declara `language` `es` o `pt`. La interfaz del sitio está en español. No hay `hreflang`: no existen dos URLs del mismo artículo. Una traducción se publica solo después de revisión humana.
+
+No se inventan cargos, clientes, métricas, citas ni experiencias. Un dato biográfico se publica cuando Reinaldo lo confirma.
+
+## Identidad visual
+
+Lenguaje editorial brutalista y monocromo, con un solo acento. Los tokens viven en `frontend/src/app/globals.css`. No hay kit de componentes.
+
+- Tinta `#141414` sobre blanco. El tema oscuro invierte las mismas variables. El acento es terracota: `#9A5B4A` en claro y `#C98474` en oscuro. Va en tags, hover de títulos y enlaces de contenido. La navegación queda en tinta.
+- Alternativas guardadas, no usadas: verde señal `#0F6E56` y cobalto `#1E4D8C`.
+- Interfaz en DM Sans. Títulos y texto largo en Lora. Código en JetBrains Mono.
+- Metadatos en mayúsculas, tracking amplio, color muted, unidos por « — ».
+- `.btn-line`: borde de 1px, fondo transparente, mayúsculas, hover invertido. Radios mínimos, sin sombra.
+- `--content-width: 1200px`. Header sticky de 80px. El tema se guarda en `localStorage` con la clave `mikai-theme`.
+- Los iconos de GitHub, LinkedIn, X y RSS entran cuando existan las URLs reales. No se inventan.
 
 ---
 
@@ -168,6 +186,22 @@ Un ítem a la vez. No abrir spec nueva sin cerrar la anterior.
 
 ---
 
+## Voz editorial y publicación
+
+Tono: humano, concreto y cercano. Profesional sin sonar a portal corporativo ni a frase motivacional. Cada post tiene un lector prioritario y responde algo concreto. Se distinguen opinión, experiencia personal y dato verificable. El dato externo lleva fuente. El contenido patrocinado se identifica.
+
+Antes de publicar:
+
+1. El texto está en borrador.
+2. Se revisan claridad, ortografía y precisión.
+3. Título, extracto, `seo_title` y `seo_description` son propios de ese post.
+4. Se mira en escritorio y en móvil.
+5. Publica una persona. Un borrador escrito con ayuda de IA no se publica solo.
+
+La IA puede ayudar a estructurar o a revisar. La versión publicada conserva la voz del autor y aporta algo propio.
+
+---
+
 ## Patrones de seguridad obligatorios
 
 ### Arquitectura por capas
@@ -217,45 +251,85 @@ Nunca aprobar automáticamente comentarios sin revisión.
 
 ---
 
-## Compliance — Framework de seguridad
+## Compliance ISO 27001:2022 e ISO 22301:2019 — Framework obligatorio
 
-> Todo agente debe consultar estas reglas ANTES de escribir código
-> o proponer cambios de infraestructura.
+> **Regla de oro:** Estas normas no son una revisión posterior. Son un filtro aplicado ANTES
+> de escribir código o proponer cambios de infraestructura. Todo agente consulta esta sección
+> al iniciar cualquier tarea. El detalle operativo vive en [specs/00-seguridad.md](specs/00-seguridad.md).
 
-### Checklist ISO 27001 — antes de cualquier cambio de backend o infra
+### Checklist ISO 27001:2022 — antes de cualquier cambio de backend o infra
 
 - [ ] ¿El dato configurado está en `.env`? ¿Ningún secreto hardcoded?
 - [ ] ¿El cambio introduce presión de memoria o CPU desproporcionada?
-- [ ] ¿Algún campo nuevo expone PII (emails de suscriptores) en respuesta pública?
+- [ ] ¿Algún campo nuevo expone PII (email de autor, comentarista o suscriptor) en respuesta pública?
 - [ ] ¿Todo input del usuario pasa por `validate_*` antes de tocar la base?
-- [ ] ¿El Markdown del post se sanitiza antes de renderizar?
+- [ ] ¿El Markdown del post y de los comentarios se sanitiza con `bleach` antes de guardar?
 - [ ] ¿La operación genera log rastreable (quién hizo, cuándo, qué)?
 - [ ] ¿Los permisos son explícitos y mínimos (least privilege)?
+- [ ] ¿El queryset aísla por dueño cuando el recurso tiene dueño?
 
-### Checklist ISO 22301 — antes de cualquier cambio de infraestructura
+### Checklist ISO 22301:2019 — antes de cualquier cambio de infraestructura
 
 - [ ] ¿El cambio introduce o agrava un SPOF?
-- [ ] Si el componente nuevo falla, ¿el sistema degrada con gracia?
+- [ ] Si el componente nuevo falla, ¿el blog sigue sirviendo posts publicados?
 - [ ] ¿El último backup fue probado (restore funcionó)?
 - [ ] ¿`restart: unless-stopped` está en todos los servicios críticos?
-- [ ] ¿Los health checks siguen respondiendo 200 después del cambio?
+- [ ] ¿Los health checks `/health/` y `/health/ready/` siguen respondiendo 200 después del cambio?
+
+### Aislamiento de datos (RLS a nivel de aplicación)
+
+PostgreSQL no aplica row-level security. El aislamiento lo impone la aplicación, en el permiso y en el queryset, antes de serializar. No se propone `raw()` con input del usuario ni un listado completo que se filtra en el serializer.
+
+| Dato | Quién lo ve | Cómo se aísla |
+|------|-------------|---------------|
+| Post publicado | visitante | La API pública solo devuelve publicados. Borrador y slug inexistente responden **404**, el mismo código |
+| Post con dueño | ese editor | `get_queryset()` filtra por `request.user`. Otro editor no lo lee ni lo muta |
+| Email del autor | nadie en la API pública | No sale en el serializer público |
+| Comentario aprobado | visitante | El GET público solo incluye `aprobado` |
+| Email del comentarista | editor, superadmin | Ausente en el GET público |
+| Suscriptor | editor (lectura), superadmin (envío) | Ningún endpoint público devuelve email ni lista |
+| Configuración y envío masivo | superadmin | El editor no dispara campañas ni toca settings |
+
+Si el recurso tiene dueño, el queryset filtra por `request.user`. El `superadmin` es la única excepción, y el permiso la declara.
+
+### Flujo de aprobación para cambios críticos
+
+Aplica a backend, infraestructura, auth, PII y a la superficie pública indexable.
+
+```
+Propuesta de cambio
+       │
+       ▼
+Checklist ISO 27001:2022 ──── falló? ──► Corregir antes de seguir
+       │ pasó
+       ▼
+Checklist ISO 22301:2019 ──── SPOF nuevo? ──► Documentar la mitigación
+       │ pasó
+       ▼
+qa-verifier: aislamiento de datos + edge cases
+       │ pasó
+       ▼
+security: superficies de ataque nuevas
+       │ pasó
+       ▼
+Commit + deploy
+```
 
 ---
 
 ## Roles del sistema
 
-| Role        | Qué puede hacer                                             |
-|-------------|-------------------------------------------------------------|
-| visitante   | Leer posts, dejar comentarios pendientes, suscribirse       |
-| editor      | CRUD posts, aprobar/rechazar comentarios, ver suscriptores  |
-| superadmin  | Acceso total + configuraciones de sistema + envíos masivos  |
+Las cuentas `editor` y `superadmin` se crean solo con `createsuperuser` o desde el Django admin. No hay registro público.
 
-> No hay registro público. Los roles `editor` y `superadmin` se crean
-> solo vía `createsuperuser` o desde Django admin.
+| Role | Qué puede hacer |
+|------|-----------------|
+| visitante | Leer posts publicados. Dejar un comentario en estado `pendiente`. Suscribirse (queda `pendiente` hasta confirmar). Sin JWT |
+| editor | CRUD de sus propios posts. Aprobar o rechazar comentarios. Ver suscriptores. No envía campañas ni cambia la configuración |
+| superadmin | Acceso total, configuración del sistema y envíos masivos |
 
 ---
 
-## ⚠️ Protección SEO del dominio
+## ⚠️ Piedra angular — Protección SEO del dominio
 
 El blog es un activo de autoridad personal. Reglas inviolables:
 
@@ -267,6 +341,28 @@ El blog es un activo de autoridad personal. Reglas inviolables:
 6. URL canónica explícita en cada post (`/posts/{slug}`).
 7. Nunca duplicar `seo_description` entre posts distintos.
 8. RSS feed en `/feed.xml` — referenciado en el `<head>` para descubrimiento.
+
+El SEO ayuda a encontrar lo publicado. No elige el tema ni justifica texto de relleno.
+
+- JSON-LD solo con datos que también se ven: `Article` en el post, `WebSite` en la home, `Person` en `/sobre`. El autor es el nombre visible, nunca el email. `sameAs` sale de `AUTHOR_SAME_AS` en `.env`; si está vacía, no se emite.
+- No se emiten `BlogPosting` junto a `Article`, ni `FAQPage`, `HowTo`, `aggregateRating`, `LocalBusiness` ni `BreadcrumbList`.
+- El sitemap lista solo URLs públicas e indexables. `robots.txt` no bloquea CSS ni JS necesarios para renderizar.
+- Un enlace con `target="_blank"` lleva `rel="noopener noreferrer"`.
+- 60 y 160 caracteres son la meta editorial. No garantizan el recorte del buscador.
+- No se prometen posiciones ni tráfico.
+
+---
+
+## Lectura y accesibilidad
+
+La página se lee bien en el móvil antes de decorarse.
+
+- HTML semántico, un solo `h1`, foco visible, contraste suficiente y labels en los campos.
+- La portada informativa lleva texto alternativo. Una imagen decorativa usa `alt=""`.
+- No se usan fotos de banco para simular una experiencia que no ocurrió. No se publica una imagen de terceros sin permiso. El texto que importa va en HTML, no dentro de la imagen.
+- Las animaciones respetan `prefers-reduced-motion` y no estorban la lectura.
+- Con un post real en producción se miran LCP, INP y CLS en móvil. Una puntuación no justifica perder accesibilidad.
+- Sin script de analytics de visitas. Search Console es la fuente de las consultas. Sentry mira errores.
 
 ---
 
@@ -323,17 +419,26 @@ npm run lint
 - Nunca commitar `.env` en git
 - Nunca usar `CORS_ALLOW_ALL_ORIGINS = True` en producción
 - Nunca aprobar comentarios automáticamente sin revisión manual
-- Nunca exponer emails de suscriptores en respuestas de la API pública
-- Nunca usar nombre original del archivo de upload — siempre `uuid4()`
-- Nunca renderizar Markdown sin sanitizar primero (riesgo XSS)
-- Nunca devolver HTTP 200 para slug de post/categoría/tag que no existe
+- Nunca exponer emails de autores, comentaristas o suscriptores en la API pública
+- Nunca usar el nombre original de un upload — siempre `uuid4()`
+- Nunca renderizar Markdown sin sanitizarlo antes con `bleach`
+- Nunca devolver HTTP 200 para un slug de post, categoría o tag que no existe
 - Nunca compartir infraestructura (DB, Redis, red Docker) con DescubraSul
+- Nunca dejar que el visitante o el editor escriban el prompt de la IA. El backend lo construye; el texto del usuario entra como dato
+- Nunca inventar biografía, clientes, métricas, citas o proyectos
+- Nunca publicar un texto de IA sin revisión humana
+- Nunca crear categorías, tags, páginas o posts de relleno
+- Nunca traer marketplace, pagos, CRM, comerciantes ni Google Merchant desde DescubreSul
+- Nunca instalar una dependencia solo porque otro proyecto la usaba
+- Nunca hacer deploy, cambiar DNS o tocar datos de producción sin pedido explícito
 
 ---
 
-## Herramientas activas
+## Herramientas activas y roadmap
 
 **Ya activas:** OpenSpec (skills `opsx:*`) y Engram (tools `mem_*`).
+
+El roadmap de producto es el orden de specs (01 → 08) y la tabla «Qué NO está implementado aún». Una herramienta nueva entra con spec propia, después de cerrar la anterior.
 
 ---
 
@@ -349,6 +454,16 @@ Tienes acceso a memoria persistente de Engram vía MCP tools
   `mem_context` primero para recuperar el estado antes de continuar.
 - Al iniciar una sesión nueva, busca en memoria contexto relevante al
   pedido del usuario antes de asumir que no existe historial.
+
+---
+
+## Al trabajar
+
+Reinaldo decide contenido, identidad y prioridad. Una spec a la vez.
+
+Si una decisión cambia arquitectura, costo o la experiencia de lectura, se explican el beneficio y la complejidad, y se separa lo de ahora de lo que puede esperar.
+
+Al cerrar una tarea: qué cambió, qué archivos, cómo verlo, qué se ejecutó y qué quedó sin verificar.
 
 ---
 

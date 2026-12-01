@@ -47,7 +47,7 @@ Usar hex directo para elementos críticos: `bg-[#{{color}}]`, `text-[#{{color}}]
 Clases estándar (`bg-slate-100`) como fallback seguro.
 
 ## Container y espaciado
-`max-w-[1280px] mx-auto` | Gutter: `px-4 md:px-8` | Ritmo: 8px
+La clase `.shell` en `globals.css` usa `--content-width` (1200px) y gutter de 16px / 32px. Ritmo: 8px.
 
 ## Comentarios — widget
 - Cargar lazy (no bloquear FCP del post)

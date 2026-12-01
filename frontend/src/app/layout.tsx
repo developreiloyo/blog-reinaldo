@@ -1,18 +1,25 @@
 import type { Metadata } from 'next'
-import { Lora, Montserrat } from 'next/font/google'
+import { DM_Sans, JetBrains_Mono, Lora } from 'next/font/google'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
 
-const montserrat = Montserrat({
+const sans = DM_Sans({
   subsets: ['latin'],
-  variable: '--font-montserrat',
+  variable: '--font-dm-sans',
 })
 
-const lora = Lora({
+const serif = Lora({
   subsets: ['latin'],
   variable: '--font-lora',
 })
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+})
+
+const themeBoot = `(function(){try{var t=localStorage.getItem('mikai-theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(dark)document.documentElement.classList.add('dark')}catch(e){}})();`
 
 export const metadata: Metadata = {
   title: {
@@ -25,8 +32,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
-      <body className={`${montserrat.className} ${montserrat.variable} ${lora.variable} antialiased`}>{children}</body>
+    <html lang="es" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+      </head>
+      <body className="antialiased">{children}</body>
     </html>
   )
 }
