@@ -24,11 +24,12 @@ Imagen DB: `pgvector/pgvector:pg16` (incluye la extensión vector sin config ext
 
 | Spec | Nombre             | Estado                    |
 |------|--------------------|---------------------------|
+| 00   | Seguridad          | PENDIENTE — transversal   |
 | 01   | Setup base         | EN CURSO — Fase 1 completa |
-| 02   | Posts              | PENDIENTE                 |
-| 03   | Panel admin        | PENDIENTE                 |
+| 02   | Posts              | PENDIENTE — documento escrito |
+| 03   | Panel admin        | PENDIENTE — documento escrito |
 | 04   | Comentarios        | PENDIENTE                 |
 | 05   | Newsletter         | PENDIENTE                 |
-| 06   | SEO técnico        | PENDIENTE                 |
+| 06   | SEO técnico        | PENDIENTE — documento escrito |
 | 07   | Búsqueda interna   | PENDIENTE                 |
 | 08   | pgvector semántico | DIFERIDO                  |

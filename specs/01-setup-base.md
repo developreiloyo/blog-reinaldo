@@ -106,7 +106,7 @@ el monitoreo externo usa el readiness para detectar fallos de base de datos.
 
 ## Qué NO hace esta spec
 - No implementa ningún modelo de negocio (posts, comentarios, newsletter)
-- No configura Sentry en producción (se hace en Spec 06 — SEO/infraestructura)
+- No termina de operar Sentry: `prod.py` ya lo inicializa si hay `SENTRY_DSN_BACKEND`. No forma parte de la spec 06
 - No configura backups de PostgreSQL
 - No configura CI/CD (se puede agregar en una spec futura)
 

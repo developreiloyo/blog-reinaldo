@@ -10,6 +10,8 @@ Un ítem a la vez. No abrir spec nueva sin cerrar la anterior.
 
 ## Orden de trabajo actual
 
+`specs/00-seguridad.md` es transversal: no ocupa un turno de la cola y no reemplaza a la spec 03.
+
 1. `specs/01-setup-base.md` — Docker, Django, Next.js, Traefik, dominio
 2. `specs/02-posts.md` — modelo, API pública, renderizado frontend
 3. `specs/03-panel-admin.md` — auth editor, CRUD posts, editor Markdown
