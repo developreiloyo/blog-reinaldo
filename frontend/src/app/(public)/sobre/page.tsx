@@ -45,7 +45,6 @@ const contacts = [
     label: 'Correo',
     value: 'reinaldo@mikai.blog',
     href: 'mailto:reinaldo@mikai.blog',
-    cta: 'Escribir un mensaje',
     external: false,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -58,7 +57,6 @@ const contacts = [
     label: 'Código',
     value: 'github.com/developreiloyo',
     href: 'https://github.com/developreiloyo',
-    cta: 'Explorar perfil',
     external: true,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -70,7 +68,6 @@ const contacts = [
     label: 'X',
     value: 'x.com/mikaiblog',
     href: 'https://x.com/mikaiblog',
-    cta: 'Seguir en X',
     external: true,
     icon: (
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -145,7 +142,7 @@ export default function AboutPage() {
 
           {/* CTA + Socials */}
           <div className="mt-8 flex flex-col gap-5 border-t border-[var(--line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <a href="#contacto" className="btn-line self-start">
+            <a href="mailto:reinaldo@mikai.blog" className="btn-line self-start">
               Inicia una conversación
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -167,35 +164,6 @@ export default function AboutPage() {
                 </a>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Inicia una conversación ─────────────────────────── */}
-      <section id="contacto" className="border-t border-[var(--line)]">
-        <div className="shell grid gap-10 py-16 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <h2 className="display text-3xl md:text-4xl">Inicia una conversación.</h2>
-          </div>
-          <div className="lg:col-span-7">
-            {contacts.map((c, i) => (
-              <div
-                key={c.label}
-                className={`flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between${i < contacts.length - 1 ? ' border-b border-[var(--line)]' : ''}`}
-              >
-                <div>
-                  <p className="meta">{c.label}</p>
-                  <p className="mt-1 text-lg">{c.value}</p>
-                </div>
-                <a
-                  href={c.href}
-                  {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className={i === 0 ? 'btn-solid' : 'meta text-[var(--foreground)] underline underline-offset-4'}
-                >
-                  {c.cta}
-                </a>
-              </div>
-            ))}
           </div>
         </div>
       </section>
