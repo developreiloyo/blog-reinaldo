@@ -23,7 +23,7 @@ services:
       - dokploy-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/django-admin`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`))"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=10"
