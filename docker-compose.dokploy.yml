@@ -17,13 +17,15 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    volumes:
+      - media_data:/app/media
     restart: unless-stopped
     networks:
       - default
       - dokploy-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`) || PathPrefix(`/media`))"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=10"
@@ -121,6 +123,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  media_data:
 
 networks:
   dokploy-network:
