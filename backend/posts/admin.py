@@ -37,4 +37,4 @@ class PostAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         if not obj.author_id:
             obj.author = request.user
-        save_post(obj)
+        save_post(obj, actor_id=request.user.pk)
