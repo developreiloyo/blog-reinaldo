@@ -1,11 +1,14 @@
 import logging
+import os
 import re
 import uuid
 from io import BytesIO
+from pathlib import Path
 
 import magic
 import markdown
 import nh3
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import Count, F, Q
@@ -152,15 +155,67 @@ def published_posts():
     )
 
 
+def public_posts():
+    return published_posts().select_related('author', 'categoria', 'serie').prefetch_related('tags')
+
+
+def filter_public_posts(*, categoria='', tag='', busqueda=''):
+    queryset = public_posts()
+    if categoria:
+        queryset = queryset.filter(categoria__slug=categoria)
+    if tag:
+        queryset = queryset.filter(tags__slug=tag)
+    if busqueda:
+        queryset = queryset.filter(
+            Q(title__icontains=busqueda) | Q(excerpt__icontains=busqueda) | Q(content__icontains=busqueda)
+        ).distinct()
+    return queryset
+
+
+def featured_posts(limit=5):
+    return public_posts().order_by('-is_pinned', '-view_count', '-published_at')[:limit]
+
+
 def related_posts(post, limit=3):
     tag_ids = list(post.tags.values_list('id', flat=True))
     if not tag_ids:
         return Post.objects.none()
     return (
-        published_posts()
+        public_posts()
         .exclude(pk=post.pk)
         .filter(tags__in=tag_ids)
         .annotate(shared=Count('tags', filter=Q(tags__in=tag_ids), distinct=True))
         .order_by('-shared', '-published_at')
         .distinct()[:limit]
     )
+
+
+def public_author_name(post):
+    return (post.author.name or '').strip()
+
+
+def public_cover_url(post):
+    if not post.cover:
+        return ''
+    base = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+    if not base:
+        hosts = getattr(settings, 'ALLOWED_HOSTS', [])
+        host = next((item for item in hosts if item and item != '*'), '')
+        base = f'https://{host}' if host else ''
+    return f'{base}{post.cover.url}' if base else post.cover.url
+
+
+def published_media_file(relative_path):
+    if not relative_path:
+        return None
+    parts = Path(relative_path).parts
+    if not parts or any(part in {'..', ''} or part.startswith(('/', '\\')) for part in parts):
+        return None
+    root = Path(settings.MEDIA_ROOT).resolve()
+    target = (root / relative_path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        return None
+    stored = target.relative_to(root).as_posix()
+    if not published_posts().filter(cover=stored).exists():
+        return None
+    return target
