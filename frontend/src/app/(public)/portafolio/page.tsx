@@ -7,16 +7,15 @@ export const metadata: Metadata = {
 
 export default function PortfolioPage() {
   return (
-    <div className="mx-auto max-w-[960px] px-4 pb-8 md:px-8">
-      <h1 className="font-[family-name:var(--font-lora)] text-4xl font-normal">Trabajo seleccionado</h1>
+    <div className="shell py-16">
+      <p className="meta">Trabajo</p>
+      <h1 className="display mt-3 text-4xl md:text-5xl">Trabajo seleccionado</h1>
       <ul className="mt-10">
         {works.map((work) => (
-          <li key={work.slug} className="border-t border-[#E6E6E6] py-6">
-            <div className="flex items-baseline justify-between gap-6">
-              <h2 className="font-[family-name:var(--font-lora)] text-2xl font-normal">{work.title}</h2>
-              <p className="text-sm text-[#8A8A8A]">{work.year}</p>
-            </div>
-            <p className="mt-2 max-w-md text-sm leading-6 text-[#6F6F6F]">{work.summary}</p>
+          <li key={work.slug} className="border-t border-[var(--line)] py-6">
+            <p className="meta">{work.year}</p>
+            <h2 className="display mt-2 text-2xl">{work.title}</h2>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{work.summary}</p>
           </li>
         ))}
       </ul>
