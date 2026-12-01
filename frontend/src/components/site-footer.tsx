@@ -11,7 +11,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-[var(--line)]">
       <div className="shell py-10 md:flex md:items-baseline md:justify-between">
         <div className="flex items-center justify-between md:block">
-          <p className="text-sm font-semibold tracking-tight">mikai.blog</p>
+          <span role="img" aria-label="mikai.blog" className="logo-mark h-14 text-[var(--foreground)]" />
           <p className="meta md:hidden">© 2026</p>
         </div>
         <p className="meta mt-6 md:mt-0">Leer — Aprender — Compartir</p>

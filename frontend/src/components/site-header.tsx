@@ -24,8 +24,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-white/15 bg-[#141414] text-white md:border-[var(--line)] md:bg-[var(--background)] md:text-[var(--foreground)]">
       <div className="shell flex h-16 items-center justify-between gap-6 md:h-20">
-        <Link href="/" className="text-base font-semibold tracking-tight md:display md:text-xl" onClick={() => setOpen(false)}>
-          mikai.blog
+        <Link href="/" aria-label="mikai.blog" className="text-white md:text-[var(--foreground)]" onClick={() => setOpen(false)}>
+          <span aria-hidden="true" className="logo-mark h-12 md:h-16" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">

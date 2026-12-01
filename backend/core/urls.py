@@ -8,16 +8,18 @@ def health_liveness(request):
 
 
 def health_readiness(request):
+    from django.conf import settings
     from django.db import connection
     try:
         connection.ensure_connection()
         return JsonResponse({'status': 'ok', 'db': 'ok'})
     except Exception as exc:
-        return JsonResponse({'status': 'error', 'db': str(exc)}, status=503)
+        detail = str(exc) if settings.DEBUG else 'unavailable'
+        return JsonResponse({'status': 'error', 'db': detail}, status=503)
 
 
 urlpatterns = [
-    path('django-admin/', admin.site.urls),
+    path('cms/', admin.site.urls),
     path('health/', health_liveness),
     path('health/ready/', health_readiness),
     path('api/auth/', include('usuarios.urls')),

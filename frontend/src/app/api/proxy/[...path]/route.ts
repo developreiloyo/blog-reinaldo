@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { buildForwardHeaders } from '@/lib/security'
 
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://backend:8000'
 
@@ -12,14 +13,10 @@ function isPublicPath(path: string): boolean {
 
 async function forwardRequest(request: NextRequest, path: string, token?: string) {
   const url = `${BACKEND_URL}/${path}`
-  const headers = new Headers(request.headers)
-  headers.delete('host')
-
-  if (token) headers.set('Authorization', `Bearer ${token}`)
 
   return fetch(url, {
     method: request.method,
-    headers,
+    headers: buildForwardHeaders(request.headers, token),
     body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
     // @ts-expect-error — Next.js streaming
     duplex: 'half',

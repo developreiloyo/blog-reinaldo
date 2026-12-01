@@ -50,6 +50,16 @@ pre {
   }
 }
 
+.logo-mark {
+  display: block;
+  aspect-ratio: 1024 / 736;
+  background-color: currentColor;
+  mask-image: url("/logo-mikai.png");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
 .display {
   font-family: var(--font-playfair), serif;
   font-weight: 600;
