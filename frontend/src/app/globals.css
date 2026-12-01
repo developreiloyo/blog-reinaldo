@@ -61,7 +61,7 @@ pre {
 
 .logo-mark {
   display: block;
-  aspect-ratio: 1024 / 803;
+  aspect-ratio: 3456 / 2695;
   background-color: currentColor;
   -webkit-mask-image: url("/logo-mikai.png");
   mask-image: url("/logo-mikai.png");
