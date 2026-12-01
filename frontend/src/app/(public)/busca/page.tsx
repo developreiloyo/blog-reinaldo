@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { ArticleRow } from '@/components/article-row'
-import { articlesByDate, lineBySlug, type Article } from '@/lib/site'
+import { getPublishedPosts } from '@/lib/posts'
 
 export const metadata: Metadata = {
   title: 'Search',
@@ -9,21 +9,10 @@ export const metadata: Metadata = {
 
 type SearchParams = { q?: string }
 
-function fold(value: string) {
-  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-}
-
-function textOf(article: Article) {
-  const line = lineBySlug(article.line)
-  const body = article.body.flatMap((block) => (block.type === 'ul' ? block.items : [block.text]))
-  return [article.title, article.excerpt, line?.name ?? '', ...body].join(' ')
-}
-
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { q } = await searchParams
   const query = (q ?? '').trim()
-  const needle = fold(query)
-  const results = needle ? articlesByDate().filter((article) => fold(textOf(article)).includes(needle)) : []
+  const results = query ? await getPublishedPosts({ busqueda: query }) : []
 
   return (
     <div className="shell py-16">

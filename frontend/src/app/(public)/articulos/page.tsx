@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { CoverImage } from '@/components/cover-image'
 import { Pagination } from '@/components/pagination'
 import { pageFromQuery, paginate } from '@/lib/pagination'
-import { articles, articlesByDate, lines, lineBySlug } from '@/lib/site'
+import { formatPostDate, getCategories, getPublishedPosts, postMeta } from '@/lib/posts'
 
 export const metadata: Metadata = {
   title: 'Articles',
@@ -15,13 +15,13 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   const { page: requested } = await searchParams
   if (requested === '1') redirect('/articulos')
 
-  const ordered = articlesByDate()
+  const ordered = await getPublishedPosts()
+  const categories = await getCategories()
   const featuredArticle = ordered[0]
   const listing = paginate(ordered.slice(1), pageFromQuery(requested), 3)
   if (!listing.ok) notFound()
 
   const featured = listing.page === 1 ? featuredArticle : undefined
-  const featuredLine = featured ? lineBySlug(featured.line) : undefined
   const rows = listing.items
 
   return (
@@ -32,14 +32,14 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
             <h1 className="display text-5xl md:text-7xl">Articles</h1>
             <div className="flex items-center gap-4 pb-1">
-              <p className="meta">{articles.length} articles</p>
+              <p className="meta">{ordered.length} articles</p>
               <Link href="/busca" className="chip">
                 Search
               </Link>
             </div>
           </div>
           <ul className="mt-10 grid border-t border-[var(--line)] sm:grid-cols-3">
-            {lines.map((item) => (
+            {categories.map((item) => (
               <li
                 key={item.slug}
                 className="border-b border-[var(--line)] py-5 sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0"
@@ -59,25 +59,18 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
       <div className="shell py-12">
         {featured ? (
         <article className="grid bg-[var(--muted)] lg:grid-cols-2">
-          <div className="relative min-h-72">
-            <Image
-              src={featured.image}
-              alt={featured.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <CoverImage
+            src={featured.cover}
+            alt={featured.title}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="aspect-[16/9] h-full min-h-72 w-full object-cover"
+          />
           <div className="flex flex-col justify-center p-6 md:p-10 lg:p-12">
           <div className="flex flex-wrap items-center gap-3">
             <span className="bg-[var(--accent)] px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white">
               Featured
             </span>
-            <p className="meta">
-              {featuredLine ? featuredLine.name : null}
-              {featuredLine ? <span className="px-2">—</span> : null}
-              {featured.date}
-            </p>
+            <p className="meta">{postMeta(featured)}</p>
           </div>
           <h2 className="display mt-4 text-3xl md:text-4xl">
             <Link href={`/posts/${featured.slug}`} className="hover:text-[var(--accent)]">
@@ -98,26 +91,28 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               <p className="meta text-[var(--accent)]">By date</p>
               <h2 className="display mt-2 text-3xl">The archive</h2>
             </div>
-            <p className="meta">
-              {listing.page} of {listing.pages}
-            </p>
+            {listing.pages > 0 ? (
+              <p className="meta">
+                {listing.page} of {listing.pages}
+              </p>
+            ) : null}
           </div>
           <ul className="mt-6 space-y-2">
+            {rows.length === 0 && !featured ? (
+              <li className="text-sm text-[var(--muted-foreground)]">No published articles yet.</li>
+            ) : null}
             {rows.map((article) => {
-              const itemLine = lineBySlug(article.line)
               return (
                 <li key={article.slug} className="bg-[var(--muted)] p-4 md:p-6">
                   <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
-                    <Image
-                      src={article.image}
-                      alt={article.imageAlt}
-                      width={1280}
-                      height={720}
+                    <CoverImage
+                      src={article.cover}
+                      alt={article.title}
                       className="aspect-[16/10] w-full object-cover lg:col-span-3"
                     />
-                    <p className="meta lg:col-span-2">{article.date}</p>
+                    <p className="meta lg:col-span-2">{formatPostDate(article.published_at)}</p>
                     <div className="lg:col-span-5">
-                      {itemLine ? <p className="meta">{itemLine.name}</p> : null}
+                      {article.categoria ? <p className="meta">{article.categoria.name}</p> : null}
                       <h3 className="display mt-2 text-2xl">
                         <Link href={`/posts/${article.slug}`} className="hover:text-[var(--accent)]">
                           {article.title}
@@ -133,7 +128,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               )
             })}
           </ul>
-          <Pagination pathname="/articulos" page={listing.page} pages={listing.pages} />
+          {listing.pages > 1 ? <Pagination pathname="/articulos" page={listing.page} pages={listing.pages} /> : null}
         </section>
       </div>
     </>

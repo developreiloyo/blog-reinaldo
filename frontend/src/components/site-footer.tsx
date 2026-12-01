@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { lines } from '@/lib/site'
+import { getCategories } from '@/lib/posts'
 
 const pages = [
   { href: '/', label: 'Home' },
@@ -43,7 +43,9 @@ const contacts = [
   },
 ]
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const lines = await getCategories()
+
   return (
     <footer className="mt-auto border-t border-[var(--line)]">
       <div className="shell py-12 md:py-16">
