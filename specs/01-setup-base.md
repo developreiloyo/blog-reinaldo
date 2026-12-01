@@ -15,8 +15,8 @@ las specs siguientes. No se implementa ninguna feature de negocio aquí.
 
 ## Criterio de salida
 - `docker compose up` levanta backend + frontend + db + redis sin errores
-- `http://localhost:3000` responde con la home del blog (placeholder)
-- `http://localhost:8000/health/ready/` responde `200 OK`
+- `http://localhost:3010` responde con la home del blog (placeholder)
+- `http://localhost:8010/health/ready/` responde `200 OK`
 - En producción: dominio con HTTPS activo, `https://{{dominio}}/health/ready/` responde 200
 - Panel admin Django accesible en `https://{{dominio}}/django-admin/`
 

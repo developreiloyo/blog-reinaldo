@@ -1,25 +1,15 @@
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { buildForwardHeaders, isPublicPath, isSafeMethod, isSameOrigin } from '@/lib/security'
 
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://backend:8000'
 
-// Endpoints that don't require JWT
-const PUBLIC_PATHS = ['api/posts', 'api/categorias', 'api/tags', 'api/series', 'api/newsletter']
-
-function isPublicPath(path: string): boolean {
-  return PUBLIC_PATHS.some((p) => path.startsWith(p))
-}
-
 async function forwardRequest(request: NextRequest, path: string, token?: string) {
   const url = `${BACKEND_URL}/${path}`
-  const headers = new Headers(request.headers)
-  headers.delete('host')
-
-  if (token) headers.set('Authorization', `Bearer ${token}`)
 
   return fetch(url, {
     method: request.method,
-    headers,
+    headers: buildForwardHeaders(request.headers, token),
     body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
     // @ts-expect-error — Next.js streaming
     duplex: 'half',
@@ -42,10 +32,21 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   return handler(request, await params)
 }
 
+const COOKIE_BASE = {
+  httpOnly: true,
+  sameSite: 'lax',
+  path: '/',
+} as const
+
 async function handler(request: NextRequest, params: { path: string[] }) {
   const path = params.path.join('/')
   const cookieStore = await cookies()
   let token = cookieStore.get('access_token')?.value
+  let rotatedTokens: { access: string; refresh?: string } | null = null
+
+  if (!isSafeMethod(request.method) && !isSameOrigin(request.headers.get('origin'), process.env.NEXT_PUBLIC_SITE_URL)) {
+    return NextResponse.json({ detail: 'Forbidden' }, { status: 403 })
+  }
 
   if (!token && !isPublicPath(path)) {
     return NextResponse.json({ detail: 'Authentication required' }, { status: 401 })
@@ -65,14 +66,33 @@ async function handler(request: NextRequest, params: { path: string[] }) {
       if (refreshRes.ok) {
         const data = await refreshRes.json()
         token = data.access
+        rotatedTokens = { access: data.access, refresh: data.refresh }
         response = await forwardRequest(request, path, token)
       }
     }
   }
 
   const body = await response.text()
-  return new NextResponse(body, {
+  const nextResponse = new NextResponse(body, {
     status: response.status,
     headers: { 'Content-Type': response.headers.get('Content-Type') ?? 'application/json' },
   })
+
+  if (rotatedTokens) {
+    const secure = process.env.NODE_ENV === 'production'
+    nextResponse.cookies.set('access_token', rotatedTokens.access, {
+      ...COOKIE_BASE,
+      secure,
+      maxAge: 60 * 30,          // 30 min — matches SIMPLE_JWT ACCESS_TOKEN_LIFETIME
+    })
+    if (rotatedTokens.refresh) {
+      nextResponse.cookies.set('refresh_token', rotatedTokens.refresh, {
+        ...COOKIE_BASE,
+        secure,
+        maxAge: 60 * 60 * 24 * 7, // 7 days — matches SIMPLE_JWT REFRESH_TOKEN_LIFETIME
+      })
+    }
+  }
+
+  return nextResponse
 }

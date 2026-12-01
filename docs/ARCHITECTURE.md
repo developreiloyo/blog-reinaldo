@@ -20,13 +20,20 @@
 PostgreSQL (5432) y Redis (6379) solo accesibles dentro de la red Docker interna.
 Imagen DB: `pgvector/pgvector:pg16` (incluye la extensión vector sin config extra).
 
+## Posts
+
+Modelos en `backend/posts/models.py`: `Categoria`, `Tag`, `Serie`, `Post`.
+El Markdown se guarda crudo en `content` y el HTML sanitizado en `content_html`.
+`posts/services.py` genera el slug, fija `published_at` al publicar y rechaza portadas que no sean JPEG, PNG o WebP.
+La API pública y las páginas que leen estos modelos todavía no existen. El sitio sigue con el catálogo estático.
+
 ## Estado de specs
 
 | Spec | Nombre             | Estado                    |
 |------|--------------------|---------------------------|
 | 00   | Seguridad          | PENDIENTE — transversal   |
 | 01   | Setup base         | EN CURSO — Fase 1 completa |
-| 02   | Posts              | PENDIENTE — documento escrito |
+| 02   | Posts              | EN CURSO — modelos y servicio de guardado |
 | 03   | Panel admin        | PENDIENTE — documento escrito |
 | 04   | Comentarios        | PENDIENTE                 |
 | 05   | Newsletter         | PENDIENTE                 |

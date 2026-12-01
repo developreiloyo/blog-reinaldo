@@ -1,11 +1,11 @@
 # Spec 02 — Posts
 
 ## Estado
-PENDIENTE
+EN CURSO — modelos, migración y servicio de guardado listos. Faltan la API pública, las páginas que leen Django y el storage S3/R2.
 
 ## Por qué existe
-El blog todavía no publica nada. La home es un placeholder y `posts/models.py`
-está vacío. Esta spec deja el contenido editorial leíble de punta a punta:
+El blog todavía no publica desde la base. La home sigue leyendo el catálogo estático.
+Los modelos ya existen. Esta spec deja el contenido editorial leíble de punta a punta:
 modelos, API pública de solo lectura y páginas del sitio. Sin esto no hay
 blog, solo infraestructura.
 
@@ -17,7 +17,7 @@ blog, solo infraestructura.
 ## Criterio de salida
 - Un post publicado se crea desde el Django admin (`/django-admin/`) y aparece en la home
 - `GET /api/posts/{slug}/` devuelve el post publicado; un slug inexistente o en borrador responde 404
-- `http://localhost:3000/posts/{slug}` renderiza el HTML sanitizado
+- `http://localhost:3010/posts/{slug}` renderiza el HTML sanitizado
 - Categoría, tag o serie con slug inexistente responden 404
 - Categoría o tag que existe y no tiene posts publicados responden 200 con `noindex, follow`
 - La API pública no devuelve email del autor ni el Markdown crudo

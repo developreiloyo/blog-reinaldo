@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>mikai.blog — Sobre mí (Mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 1920px;
+  height: 960px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --bg:     #FBF9F9;
+  --fg:     #141414;
+  --plane:  #F5F5F5;
+  --line:   #E6E6E6;
+  --muted:  #888;
+  --accent: #9A5B4A;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
+/* ─── Layout ─────────────────────────────────── */
+.page {
+  width: 1920px;
+  height: 960px;
+  display: grid;
+  grid-template-rows: 72px 1fr 48px;
+}
+
+/* ─── Header ─────────────────────────────────── */
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 120px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nav {
+  display: flex;
+  gap: 40px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav .active { color: var(--fg); }
+.hdr-right {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Main ───────────────────────────────────── */
+.main {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ─── Photo col ──────────────────────────────── */
+.photo-col {
+  background: var(--plane);
+  border-right: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Typographic watermark background */
+.photo-col::before {
+  content: 'REDES\AINFRA\ESCRITURA';
+  white-space: pre;
+  position: absolute;
+  bottom: -40px;
+  left: -20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 120px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(20,20,20,0.04);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+.photo-col img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  filter: grayscale(100%);
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+/* Accent strip on photo bottom */
+.photo-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 32px;
+  background: rgba(251,249,249,0.9);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.photo-label-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.photo-label-text {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── Text col ───────────────────────────────── */
+.text-col {
+  padding: 72px 96px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.text-top { display: flex; flex-direction: column; gap: 0; }
+
+/* Meta */
+.meta {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.meta::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* Title */
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 80px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-top: 20px;
+  color: var(--fg);
+}
+.title .dot { color: var(--accent); }
+
+/* Body */
+.lead {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--fg);
+  margin-top: 32px;
+  max-width: 580px;
+}
+.body-text {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+  margin-top: 18px;
+  max-width: 580px;
+}
+
+/* ─── Skills ─────────────────────────────────── */
+.skills {
+  display: flex;
+  gap: 0;
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.skill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 32px 18px 0;
+  margin-right: 32px;
+  border-right: 1px solid var(--line);
+}
+.skill:last-child { border-right: none; }
+.skill-icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.skill-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+/* ─── Bottom row ─────────────────────────────── */
+.bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+/* CTA button */
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--fg);
+  padding: 15px 32px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* Social icons */
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.socials-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 8px;
+}
+.social-icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+/* ─── Footer ─────────────────────────────────── */
+.ftr {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 120px;
+}
+.ftr-meta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="logo">mikai.blog</div>
+    <nav class="nav">
+      <span>Artículos</span>
+      <span class="active">Sobre mí</span>
+    </nav>
+    <div class="hdr-right">Blog Personal · Reinaldo Loyo</div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Left: photo -->
+    <div class="photo-col">
+      <img src="../reinaldo-trabajando.jpg" alt="Reinaldo Loyo">
+      <div class="photo-label">
+        <div class="photo-label-dot"></div>
+        <span class="photo-label-text">Reinaldo Loyo · Infraestructura &amp; Redes</span>
+      </div>
+    </div>
+
+    <!-- Right: text -->
+    <div class="text-col">
+      <div class="text-top">
+
+        <p class="meta">Quién soy</p>
+        <h1 class="title">Sobre mí<span class="dot">.</span></h1>
+
+        <p class="lead">
+          Hola, soy Reinaldo. Me apasiona la tecnología y trabajo en soporte técnico, redes e infraestructura.
+        </p>
+        <p class="body-text">
+          He trabajado en ambientes corporativos de más de 200 personas: servidores Windows, redes LAN y WLAN, y equipos Cisco, Mikrotik y Alcatel-Lucent. El oficio está en diagnosticar con precisión, hablar claro y dejar escrito lo que se resolvió.
+        </p>
+        <p class="body-text">
+          Este blog es la excusa para mostrar una parte de lo que sé hacer. Sobre todo, es el lugar donde escribo en otros idiomas y refuerzo lo que ya conozco.
+        </p>
+
+        <!-- Skills -->
+        <div class="skills">
+          <div class="skill">
+            <div class="skill-icon">
+              <!-- Network -->
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="12" cy="5" r="2.5"/>
+                <circle cx="4"  cy="19" r="2.5"/>
+                <circle cx="20" cy="19" r="2.5"/>
+                <line x1="12" y1="7.5" x2="4"  y2="16.5"/>
+                <line x1="12" y1="7.5" x2="20" y2="16.5"/>
+              </svg>
+            </div>
+            <span class="skill-name">Red</span>
+          </div>
+          <div class="skill">
+            <div class="skill-icon">
+              <!-- Server -->
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <rect x="2" y="3"  width="20" height="7"/>
+                <rect x="2" y="14" width="20" height="7"/>
+                <circle cx="6" cy="6.5"  r="1" fill="currentColor" stroke="none"/>
+                <circle cx="6" cy="17.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <span class="skill-name">Servidor</span>
+          </div>
+          <div class="skill">
+            <div class="skill-icon">
+              <!-- Check / Diagnóstico -->
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <span class="skill-name">Diagnóstico</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: CTA + Socials -->
+      <div class="bottom-row">
+        <button class="btn-line">
+          Inicia una conversación
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+        <div class="socials">
+          <span class="socials-label">Contacto</span>
+
+          <!-- GitHub -->
+          <div class="social-icon" title="github.com/developreiloyo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.091-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+            </svg>
+          </div>
+
+          <!-- X / Twitter -->
+          <div class="social-icon" title="x.com/mikaiblog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </div>
+
+          <!-- Email -->
+          <div class="social-icon" title="reinaldo@mikai.blog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16"/>
+              <polyline points="2,4 12,13 22,4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="ftr">
+    <span class="ftr-meta">Sobre mí</span>
+    <span class="ftr-meta">mikai.blog · 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>

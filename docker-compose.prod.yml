@@ -10,6 +10,7 @@ services:
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=web"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
@@ -22,6 +23,8 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
+    networks:
+      - web
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -41,6 +44,9 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: core.settings.prod
+    networks:
+      - web
+      - internal
     depends_on:
       db:
         condition: service_healthy
@@ -56,7 +62,7 @@ services:
       - "traefik.http.routers.backend-www.middlewares=www-to-apex"
       - "traefik.http.routers.backend-www.service=noop@internal"
       # Rutas del backend (prioridad alta)
-      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/django-admin`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`))"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=10"
@@ -67,6 +73,8 @@ services:
     env_file: .env
     environment:
       NODE_OPTIONS: "--max-old-space-size=3072"
+    networks:
+      - web
     depends_on:
       - backend
     restart: unless-stopped
@@ -86,6 +94,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -98,6 +108,8 @@ services:
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
+    networks:
+      - internal
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -111,6 +123,9 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: core.settings.prod
+    networks:
+      - web
+      - internal
     depends_on:
       db:
         condition: service_healthy
@@ -124,6 +139,9 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: core.settings.prod
+    networks:
+      - web
+      - internal
     depends_on:
       db:
         condition: service_healthy
@@ -135,3 +153,8 @@ volumes:
   postgres_data:
   redis_data:
   letsencrypt:
+
+networks:
+  web:
+  internal:
+    internal: true
