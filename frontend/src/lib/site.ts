@@ -51,6 +51,25 @@ export const lines: Line[] = [
 
 export const articles: Article[] = [
   {
+    slug: 'scatman-the-flaw-that-became-the-voice',
+    title: 'Scatman: the flaw that became the voice',
+    excerpt: 'John Larkin stuttered his whole life. At 52, the stutter was the reason the world listened.',
+    body: [
+      { type: 'p', text: 'John Paul Larkin stuttered since childhood. It was not something he could hide with practice or effort. When he spoke, the words got stuck, and the silence that followed weighed more than the attempt. For decades he lived with it as a burden, looking for ways to compensate for what he could not control.' },
+      { type: 'p', text: 'What he did with that burden is what makes his story worth telling.' },
+      { type: 'h2', text: 'The way out he found' },
+      { type: 'p', text: 'Jazz gave him a path. Scat, the vocal technique where the voice mimics instruments with syllables that carry no fixed meaning, does not require words to arrive in order. Larkin stuttered when he spoke, but when he sang the syllables came out. He found that in music the flaw did not block anything — it was the style. He spent years playing small clubs, unknown outside those rooms. It was not a meteoric career. It was decades of work before anyone outside the bar heard him.' },
+      { type: 'h2', text: 'At 52' },
+      { type: 'p', text: 'In 1994 he released "Scatman (Ski-Ba-Bop-Ba-Dop-Bop)". He was 52. The song used exactly what had embarrassed him: the broken syllables, the interrupted rhythm, the sound of someone who does not finish the word. Only this time it was intentional, it was music, and it was heard around the world.' },
+      { type: 'ul', items: ['He stuttered since childhood and carried it for decades as shame.', 'He found in scat a way of singing that did not block him.', 'He spent years in obscurity before his first wide release.', 'He was 52 when the world heard him for the first time.'] },
+      { type: 'p', text: 'His story does not say that every flaw becomes a virtue with enough optimism. It says something more concrete: that it is worth looking for the place where what costs you fits in a way no one else can quite do. Larkin found it on stage. Not despite the stutter. With it.' },
+    ],
+    line: 'crecimiento-personal',
+    date: 'December 1, 2026',
+    image: '/covers/cover-scatman.jpg',
+    imageAlt: 'A microphone on a stand against a light background, with a terracotta cable coiled at its base.',
+  },
+  {
     slug: 'habitos-para-una-vida-mejor',
     title: 'Habits for a better life',
     excerpt: 'A small habit, repeated, changes more than a plan that does not hold.',
