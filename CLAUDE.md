@@ -13,11 +13,11 @@ No se inventan cargos, clientes, métricas, citas ni experiencias. Un dato biogr
 
 Lenguaje editorial brutalista y monocromo, con un solo acento. Los tokens viven en `frontend/src/app/globals.css`. No hay kit de componentes.
 
-- Tinta `#141414` sobre blanco. El tema oscuro invierte las mismas variables. El acento es terracota: `#9A5B4A` en claro y `#C98474` en oscuro. Va en tags, hover de títulos y enlaces de contenido. La navegación queda en tinta.
+- Lienzo `#FBF9F9`, tinta `#141414`, plano `#F5F5F5`, línea `#E6E6E6`. El tema oscuro invierte las mismas variables. El acento es terracota: `#9A5B4A` en claro y `#C98474` en oscuro. Va en el hover del título, la cita y el botón sólido. La navegación queda en tinta.
 - Alternativas guardadas, no usadas: verde señal `#0F6E56` y cobalto `#1E4D8C`.
-- Interfaz en DM Sans. Títulos y texto largo en Lora. Código en JetBrains Mono.
-- Metadatos en mayúsculas, tracking amplio, color muted, unidos por « — ».
-- `.btn-line`: borde de 1px, fondo transparente, mayúsculas, hover invertido. Radios mínimos, sin sombra.
+- Interfaz y texto largo en DM Sans. Títulos en Playfair Display. Código en JetBrains Mono.
+- Metadatos en mayúsculas, tracking amplio, color muted, unidos por « — ». Esquinas rectas. Sin sombra ni desenfoque.
+- `.btn-line`: borde de 1px, fondo transparente, mayúsculas, hover invertido. `.btn-solid`: fondo tinta, hover terracota. `.chip`: filtro con borde; el activo es tinta sobre blanco.
 - `--content-width: 1200px`. Header sticky de 80px. El tema se guarda en `localStorage` con la clave `mikai-theme`.
 - Los iconos de GitHub, LinkedIn, X y RSS entran cuando existan las URLs reales. No se inventan.
 

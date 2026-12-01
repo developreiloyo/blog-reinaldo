@@ -22,9 +22,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--background)]">
-      <div className="shell flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="text-sm font-semibold tracking-tight" onClick={() => setOpen(false)}>
+    <header className="sticky top-0 z-20 border-b border-white/15 bg-[#141414] text-white md:border-[var(--line)] md:bg-[var(--background)] md:text-[var(--foreground)]">
+      <div className="shell flex h-16 items-center justify-between gap-6 md:h-20">
+        <Link href="/" className="text-base font-semibold tracking-tight md:display md:text-xl" onClick={() => setOpen(false)}>
           mikai.blog
         </Link>
 
@@ -45,29 +45,62 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Link
+            href="/busca"
+            aria-label="Buscar"
+            className="grid h-9 w-9 place-items-center border border-white md:hidden"
+          >
+            <SearchIcon />
+          </Link>
+          <ThemeToggle className="border-white text-white md:border-[var(--foreground)] md:text-[var(--foreground)]" />
           <button
             type="button"
-            className="meta md:hidden"
+            className="grid h-9 w-9 place-items-center border border-white md:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
+            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? 'Cerrar' : 'Menú'}
+            {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
 
       {open ? (
-        <nav id="menu-movil" className="shell pb-6 md:hidden" aria-label="Principal móvil">
+        <nav id="menu-movil" className="border-t border-white/15 bg-[#141414] px-5 pb-6 md:hidden" aria-label="Principal móvil">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="meta block py-2" onClick={() => setOpen(false)}>
+            <Link key={link.href} href={link.href} className="meta block py-3 text-white" onClick={() => setOpen(false)}>
               {link.label}
             </Link>
           ))}
         </nav>
       ) : null}
     </header>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+      <circle cx="6.5" cy="6.5" r="4.2" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M10 10.2 13 13" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+function MenuIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+      <path d="M2 4h11M2 7.5h11M2 11h11" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+      <path d="M3.5 3.5 11.5 11.5M11.5 3.5 3.5 11.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
   )
 }

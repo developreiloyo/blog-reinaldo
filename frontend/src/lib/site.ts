@@ -108,3 +108,27 @@ export function articleBySlug(slug: string) {
 export function articlesByLine(slug: string) {
   return articles.filter((article) => article.line === slug)
 }
+
+const months = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+function articleTimestamp(date: string) {
+  const [day, , month, year] = date.replace(',', '').split(' ')
+  return new Date(Number(year), months.indexOf(month.toLowerCase()), Number(day)).getTime()
+}
+
+export function articlesByDate() {
+  return [...articles].sort((a, b) => articleTimestamp(b.date) - articleTimestamp(a.date))
+}

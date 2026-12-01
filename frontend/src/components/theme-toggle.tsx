@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react'
 
 const storageKey = 'mikai-theme'
 
-export function ThemeToggle() {
+export function ThemeToggle({
+  className = 'border-[var(--foreground)] text-[var(--foreground)]',
+}: {
+  className?: string
+}) {
   const [dark, setDark] = useState(false)
 
   useEffect(() => {
@@ -24,7 +28,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'}
-      className="grid h-8 w-8 place-items-center border border-[var(--foreground)]"
+      className={`grid h-8 w-8 place-items-center border ${className}`}
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

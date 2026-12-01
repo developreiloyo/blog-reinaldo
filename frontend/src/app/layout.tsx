@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DM_Sans, JetBrains_Mono, Lora } from 'next/font/google'
+import { DM_Sans, JetBrains_Mono, Playfair_Display } from 'next/font/google'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -9,9 +9,9 @@ const sans = DM_Sans({
   variable: '--font-dm-sans',
 })
 
-const serif = Lora({
+const serif = Playfair_Display({
   subsets: ['latin'],
-  variable: '--font-lora',
+  variable: '--font-playfair',
 })
 
 const mono = JetBrains_Mono({
