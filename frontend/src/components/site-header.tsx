@@ -6,10 +6,10 @@ import { useState } from 'react'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 const links = [
-  { href: '/', label: 'Inicio' },
-  { href: '/articulos', label: 'Artículos' },
-  { href: '/sobre', label: 'Quién soy' },
-  { href: '/portafolio', label: 'Portafolio' },
+  { href: '/', label: 'Home' },
+  { href: '/articulos', label: 'Articles' },
+  { href: '/sobre', label: 'About' },
+  { href: '/portafolio', label: 'Portfolio' },
 ]
 
 function isCurrent(pathname: string, href: string) {
@@ -28,7 +28,7 @@ export function SiteHeader() {
           <span aria-hidden="true" className="logo-mark h-12 md:h-16" />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -48,7 +48,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/busca"
-            aria-label="Buscar"
+            aria-label="Search"
             className="grid h-9 w-9 place-items-center border border-white md:hidden"
           >
             <SearchIcon />
@@ -59,7 +59,7 @@ export function SiteHeader() {
             className="grid h-9 w-9 place-items-center border border-white md:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <CloseIcon /> : <MenuIcon />}
@@ -68,7 +68,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <nav id="menu-movil" className="border-t border-white/15 bg-[#141414] px-5 pb-6 md:hidden" aria-label="Principal móvil">
+        <nav id="menu-movil" className="border-t border-white/15 bg-[#141414] px-5 pb-6 md:hidden" aria-label="Mobile">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="meta block py-3 text-white" onClick={() => setOpen(false)}>
               {link.label}

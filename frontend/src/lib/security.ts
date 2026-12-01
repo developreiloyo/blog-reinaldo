@@ -1,3 +1,9 @@
+const PUBLIC_PATHS = ['api/posts', 'api/categorias', 'api/tags', 'api/series', 'api/newsletter']
+
+export function isPublicPath(path: string): boolean {
+  return PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + '/'))
+}
+
 export function isTokenExpired(token: string): boolean {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
@@ -6,6 +12,18 @@ export function isTokenExpired(token: string): boolean {
   } catch {
     return true
   }
+}
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+export function isSafeMethod(method: string): boolean {
+  return SAFE_METHODS.has(method.toUpperCase())
+}
+
+export function isSameOrigin(originHeader: string | null, siteUrl: string | undefined): boolean {
+  if (!originHeader) return true   // same-origin requests don't send Origin
+  if (!siteUrl) return true        // not configured — skip check (dev convenience)
+  return originHeader === siteUrl
 }
 
 export function buildForwardHeaders(

@@ -7,7 +7,7 @@ export default function AdminLogin() {
           <span className="sr-only">mikai.blog</span>
           <span className="text-2xl font-bold">Admin</span>
         </h1>
-        <p className="text-center text-[#64748b] text-sm">Panel de administración — próximamente</p>
+        <p className="text-center text-[#64748b] text-sm">Admin panel — coming soon</p>
       </div>
     </main>
   )

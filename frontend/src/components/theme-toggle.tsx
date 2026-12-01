@@ -27,7 +27,7 @@ export function ThemeToggle({
       type="button"
       onClick={toggle}
       aria-pressed={dark}
-      aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'}
+      aria-label={dark ? 'Use light theme' : 'Use dark theme'}
       className={`grid h-8 w-8 place-items-center border ${className}`}
     >
       {dark ? <SunIcon /> : <MoonIcon />}

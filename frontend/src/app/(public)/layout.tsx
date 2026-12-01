@@ -5,13 +5,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <div className="flex min-h-screen flex-col">
       <a
-        href="#contenido"
+        href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:bg-[var(--background)] focus:px-3 focus:py-2"
       >
-        Saltar al contenido
+        Skip to content
       </a>
       <SiteHeader />
-      <main id="contenido" className="flex-1">
+      <main id="content" className="flex-1">
         {children}
       </main>
       <SiteFooter />

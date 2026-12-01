@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     default: 'mikai.blog',
     template: '%s · mikai.blog',
   },
-  description: 'Reinaldo Loyo escribe sobre tecnología, crecimiento personal e idiomas.',
+  description: 'Reinaldo Loyo writes about technology, personal growth, and languages.',
   robots: { index: false, follow: false },
 }
 
@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get('x-nonce') ?? undefined
 
   return (
-    <html lang="es" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>

@@ -8,9 +8,9 @@ export default function NotFound() {
       <SiteHeader />
       <div className="shell flex-1 py-16">
         <p className="meta">404</p>
-        <h1 className="display mt-3 text-4xl">Esta página no existe</h1>
+        <h1 className="display mt-3 text-4xl">This page does not exist</h1>
         <Link href="/" className="btn-line mt-8">
-          Volver al inicio
+          Back home
         </Link>
       </div>
       <SiteFooter />

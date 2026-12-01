@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>mikai.blog — Opción C: Archivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 1920px;
+  height: 600px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: #FBF9F9;
+  color: #141414;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  position: relative;
+}
+
+.banner {
+  width: 1920px;
+  height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Palabras-textura de fondo ───────────────── */
+.bg-words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bg-word {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 900;
+  font-size: 196px;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  color: #141414;
+  opacity: 0.040;
+  white-space: nowrap;
+}
+
+.bg-word:nth-child(1) { padding-left: 0px; }
+.bg-word:nth-child(2) { padding-left: 160px; }
+.bg-word:nth-child(3) { padding-left: 320px; }
+
+/* ── Líneas de regla ─────────────────────────── */
+.rule-top {
+  position: absolute;
+  top: 68px;
+  left: 96px;
+  right: 96px;
+  height: 1px;
+  background: #E6E6E6;
+}
+
+.rule-bottom {
+  position: absolute;
+  bottom: 68px;
+  left: 96px;
+  right: 96px;
+  height: 1px;
+  background: #E6E6E6;
+}
+
+/* ── Bloque central ──────────────────────────── */
+.center-block {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.logo-mark {
+  width: 48px;
+  height: 48px;
+  background-color: #141414;
+  -webkit-mask-image: url('../logo-mikai.png');
+  mask-image: url('../logo-mikai.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  flex-shrink: 0;
+}
+
+.site-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: #141414;
+}
+
+.center-rule {
+  width: 1px;
+  height: 36px;
+  background: #9A5B4A;
+  margin: 16px auto;
+}
+
+.tagline-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tagline-dot {
+  width: 3px;
+  height: 3px;
+  background: #9A5B4A;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tagline {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #141414;
+}
+
+/* ── Esquinas decorativas ────────────────────── */
+.corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+}
+
+.corner--tl { top: 44px; left: 72px;
+  border-top: 1px solid #141414; border-left: 1px solid #141414; }
+.corner--tr { top: 44px; right: 72px;
+  border-top: 1px solid #141414; border-right: 1px solid #141414; }
+.corner--bl { bottom: 44px; left: 72px;
+  border-bottom: 1px solid #141414; border-left: 1px solid #141414; }
+.corner--br { bottom: 44px; right: 72px;
+  border-bottom: 1px solid #141414; border-right: 1px solid #141414; }
+
+/* ── Meta lateral izquierdo ──────────────────── */
+.side-meta {
+  position: absolute;
+  left: 96px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: left center;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #AAAAAA;
+  white-space: nowrap;
+}
+
+/* ── Meta lateral derecho ────────────────────── */
+.side-meta-right {
+  position: absolute;
+  right: 96px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: right center;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #AAAAAA;
+  white-space: nowrap;
+}
+
+/* ── Pie/cabeza con año ───────────────────────── */
+.year-label {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #BBBBBB;
+}
+</style>
+</head>
+<body>
+<div class="banner">
+
+  <!-- Palabras de fondo como textura -->
+  <div class="bg-words">
+    <span class="bg-word">TECNOLOGÍA</span>
+    <span class="bg-word">PROYECTOS</span>
+    <span class="bg-word">REFLEXIONES</span>
+  </div>
+
+  <!-- Esquinas -->
+  <div class="corner corner--tl"></div>
+  <div class="corner corner--tr"></div>
+  <div class="corner corner--bl"></div>
+  <div class="corner corner--br"></div>
+
+  <!-- Reglas -->
+  <div class="rule-top"></div>
+  <div class="rule-bottom"></div>
+
+  <!-- Meta lateral -->
+  <span class="side-meta">Reinaldo Loyo · 2026</span>
+  <span class="side-meta-right">Blog personal</span>
+
+  <!-- Contenido central -->
+  <div class="center-block">
+    <div class="logo-row">
+      <div class="logo-mark"></div>
+      <span class="site-name">mikai.blog</span>
+    </div>
+    <div class="center-rule"></div>
+    <div class="tagline-row">
+      <div class="tagline-dot"></div>
+      <span class="tagline">Tecnología</span>
+      <div class="tagline-dot"></div>
+      <span class="tagline">Proyectos</span>
+      <div class="tagline-dot"></div>
+      <span class="tagline">Reflexiones</span>
+      <div class="tagline-dot"></div>
+    </div>
+  </div>
+
+  <span class="year-label">ES · PT · 2026</span>
+
+</div>
+</body>
+</html>

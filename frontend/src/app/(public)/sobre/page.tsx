@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 export const metadata: Metadata = {
-  title: 'Quién soy',
-  description: 'Reinaldo Loyo trabaja en soporte técnico, redes e infraestructura, y escribe para mostrar ese oficio y practicarlo en otros idiomas.',
+  title: 'About',
+  description: 'Reinaldo Loyo works in technical support, networks, infrastructure, and code, and deploys with Docker and PostgreSQL.',
 }
 
 const skills = [
   {
-    label: 'Red',
+    label: 'Network',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
         <circle cx="12" cy="5"  r="2.5" />
@@ -20,21 +20,33 @@ const skills = [
     ),
   },
   {
-    label: 'Servidor',
+    label: 'Code',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <rect x="2" y="3"  width="20" height="7" />
-        <rect x="2" y="14" width="20" height="7" />
-        <circle cx="6" cy="6.5"  r="1" fill="currentColor" stroke="none" />
-        <circle cx="6" cy="17.5" r="1" fill="currentColor" stroke="none" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="8 7 3 12 8 17" />
+        <polyline points="16 7 21 12 16 17" />
       </svg>
     ),
   },
   {
-    label: 'Diagnóstico',
+    label: 'Docker',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <rect x="3" y="8" width="5" height="5" />
+        <rect x="8" y="8" width="5" height="5" />
+        <rect x="13" y="8" width="5" height="5" />
+        <rect x="8" y="3" width="5" height="5" />
+        <path d="M3 13h16v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'PostgreSQL',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <ellipse cx="12" cy="6" rx="7" ry="3" />
+        <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+        <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
       </svg>
     ),
   },
@@ -42,9 +54,9 @@ const skills = [
 
 const contacts = [
   {
-    label: 'Correo',
-    value: 'reinaldo@mikai.blog',
-    href: 'mailto:reinaldo@mikai.blog',
+    label: 'Email',
+    value: 'reinaldoloyo@gmail.com',
+    href: 'mailto:reinaldoloyo@gmail.com',
     external: false,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -54,7 +66,7 @@ const contacts = [
     ),
   },
   {
-    label: 'Código',
+    label: 'Code',
     value: 'github.com/developreiloyo',
     href: 'https://github.com/developreiloyo',
     external: true,
@@ -65,13 +77,13 @@ const contacts = [
     ),
   },
   {
-    label: 'X',
-    value: 'x.com/mikaiblog',
-    href: 'https://x.com/mikaiblog',
+    label: 'LinkedIn',
+    value: 'linkedin.com/in/reinaldoloyo',
+    href: 'https://www.linkedin.com/in/reinaldoloyo/',
     external: true,
     icon: (
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.11h.05c.53-1.01 1.84-2.08 3.79-2.08 4.05 0 4.8 2.67 4.8 6.14V24h-4v-6.86c0-1.64-.03-3.74-2.28-3.74-2.28 0-2.63 1.78-2.63 3.62V24h-4V8.5z" />
       </svg>
     ),
   },
@@ -88,7 +100,7 @@ export default function AboutPage() {
           <div className="relative overflow-hidden border border-[var(--line)]">
             <Image
               src="/reinaldo-trabajando.jpg"
-              alt="Reinaldo Loyo trabajando frente al computador"
+              alt="Reinaldo Loyo working at the computer"
               width={864}
               height={1048}
               priority
@@ -99,27 +111,27 @@ export default function AboutPage() {
                 className="h-1.5 w-1.5 flex-shrink-0"
                 style={{ background: 'var(--accent)' }}
               />
-              <span className="meta">Reinaldo Loyo · Infraestructura &amp; Redes</span>
+              <span className="meta">Reinaldo Loyo · Infrastructure, networks &amp; code</span>
             </div>
           </div>
         </figure>
 
         {/* Texto */}
         <div className="flex flex-col lg:col-span-7">
-          <p className="meta">Quién soy</p>
+          <p className="meta">About</p>
           <h1 className="display mt-4 text-4xl md:text-6xl">
-            Sobre mí
+            About me
             <span style={{ color: 'var(--accent)' }}>.</span>
           </h1>
 
           <p className="reading mt-8">
-            Hola, soy Reinaldo. Me apasiona la tecnología y trabajo en soporte técnico, redes e infraestructura.
+            I&apos;m Reinaldo. I work in technical support, networks, and infrastructure, and I also write code and deploy it.
           </p>
           <p className="reading mt-5 text-[var(--muted-foreground)]">
-            He trabajado en ambientes corporativos de más de 200 personas: servidores Windows, redes LAN y WLAN, y equipos Cisco, Mikrotik y Alcatel-Lucent. El oficio está en diagnosticar con precisión, hablar claro y dejar escrito lo que se resolvió.
+            I have worked in corporate environments of more than 200 people, with Windows servers, LAN and WLAN networks, and Cisco, Mikrotik, and Alcatel-Lucent equipment. I deploy with different tools, and I use Docker and PostgreSQL.
           </p>
           <p className="reading mt-5 text-[var(--muted-foreground)]">
-            Este blog es la excusa para mostrar una parte de lo que sé hacer. Sobre todo, es el lugar donde escribo en otros idiomas y refuerzo lo que ya conozco.
+            These days I spend more time understanding AI and where technology is heading. I write about that work here, and I also write in other languages.
           </p>
 
           {/* Skills */}
@@ -142,8 +154,8 @@ export default function AboutPage() {
 
           {/* CTA + Socials */}
           <div className="mt-8 flex flex-col gap-5 border-t border-[var(--line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <a href="mailto:reinaldo@mikai.blog" className="btn-line self-start">
-              Inicia una conversación
+            <a href="mailto:reinaldoloyo@gmail.com" className="btn-line self-start">
+              Start a conversation
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
@@ -151,7 +163,7 @@ export default function AboutPage() {
             </a>
 
             <div className="flex items-center gap-2">
-              <span className="meta mr-2">Contacto</span>
+              <span className="meta mr-2">Contact</span>
               {contacts.map((c) => (
                 <a
                   key={c.label}
