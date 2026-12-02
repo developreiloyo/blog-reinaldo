@@ -213,15 +213,15 @@ export const works: Work[] = [
   {
     slug: 'descubrasul',
     title: 'DescubraSul',
-    summary: 'A web platform for finding places, with the text and SEO of each listing.',
+    summary: 'A web showcase. Each listing has its own page, its own text, and its own SEO.',
     year: '2026',
     image: '/works/work-descubrasul.jpg',
     imageAlt: 'A paper map on a table and a terracotta pin.',
     body: [
-      'DescubraSul is a web platform for finding places. Each listing has its own text, written for that place, and the title and description used to find that page.',
-      'The page stands for one place: what it is, how it is named, and the text a reader meets first.',
+      'DescubraSul is a web showcase. Each place gets a page of its own, with the text written for that place.',
+      'The other half of the work is the SEO of that page. The title and the description belong to the listing, and they say what the place actually is.',
     ],
-    points: ['One page per place', 'Text written for that listing', 'A title and description of its own'],
+    points: ['A web showcase', 'One page per place', 'Text written for that listing', 'SEO of its own: title and description'],
   },
   {
     slug: 'mikai',
