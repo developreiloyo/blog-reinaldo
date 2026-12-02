@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { CoverImage } from '@/components/cover-image'
-import { getPost, getRelatedPosts, postMeta } from '@/lib/posts'
+import { ShareLinks } from '@/components/share-links'
+import { pickSuggestions, SuggestedArticles } from '@/components/suggested-articles'
+import { getPost, getPublishedPosts, getRelatedPosts, postMeta } from '@/lib/posts'
 
 type Params = { slug: string }
 
@@ -27,6 +28,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const article = await getPost(slug)
   if (!article) notFound()
   const related = (await getRelatedPosts(slug)) ?? []
+  const suggested = pickSuggestions(article, related, related.length > 0 ? [] : await getPublishedPosts())
   const nonce = (await headers()).get('x-nonce') ?? undefined
   const structured = {
     '@context': 'https://schema.org',
@@ -56,23 +58,10 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
             <p className="meta">{postMeta(article)}</p>
             <h1 className="display mt-4 text-4xl md:text-6xl">{article.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted-foreground)]">{article.excerpt}</p>
+            <ShareLinks title={article.title} url={`${siteUrl()}/posts/${article.slug}`} />
             <div className="article-html reading mt-8" dangerouslySetInnerHTML={{ __html: article.content_html ?? '' }} />
           </div>
-          {related.length > 0 ? (
-            <aside className="border-t border-[var(--line)] pt-8 lg:sticky lg:top-24 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <h2 className="meta">Related</h2>
-              <ul className="mt-5 space-y-5">
-                {related.map((item) => (
-                  <li key={item.slug}>
-                    <Link href={`/posts/${item.slug}`} className="group block">
-                      <CoverImage src={item.cover} alt={item.title} className="aspect-[16/10] w-full object-cover" />
-                      <span className="display mt-3 block text-xl group-hover:text-[var(--accent)]">{item.title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          ) : null}
+          <SuggestedArticles articles={suggested} />
         </div>
       </article>
     </div>
