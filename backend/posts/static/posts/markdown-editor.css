@@ -1,0 +1,9 @@
+.markdown-editor + .EasyMDEContainer {
+  max-width: 52rem;
+}
+
+.markdown-editor + .EasyMDEContainer .CodeMirror,
+.markdown-editor + .EasyMDEContainer .editor-preview {
+  font-size: 15px;
+  line-height: 1.6;
+}

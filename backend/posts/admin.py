@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from posts.models import Categoria, Post, Serie, Tag
 from posts.services import save_post
+from posts.widgets import MarkdownTextarea
 
 
 @admin.register(Categoria)
@@ -33,6 +34,15 @@ class PostAdmin(admin.ModelAdmin):
     readonly_fields = ('content_html', 'view_count', 'created_at', 'updated_at')
     filter_horizontal = ('tags',)
     raw_id_fields = ('author',)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'content':
+            kwargs['widget'] = MarkdownTextarea()
+            kwargs['help_text'] = (
+                'Markdown. Al guardar, el sitio arma el HTML de la página. '
+                'La vista previa es una guía; la página publicada sale del texto guardado.'
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     def save_model(self, request, obj, form, change):
         if not obj.author_id:
