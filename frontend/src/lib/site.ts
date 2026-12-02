@@ -29,6 +29,8 @@ export type Work = {
   year: string
   image: string
   imageAlt: string
+  body: string[]
+  points: string[]
 }
 
 export const lines: Line[] = [
@@ -215,6 +217,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-descubrasul.jpg',
     imageAlt: 'A paper map on a table and a terracotta pin.',
+    body: [
+      'DescubraSul is a web platform for finding places. Each listing has its own text, written for that place, and the title and description used to find that page.',
+      'The page stands for one place: what it is, how it is named, and the text a reader meets first.',
+    ],
+    points: ['One page per place', 'Text written for that listing', 'A title and description of its own'],
   },
   {
     slug: 'mikai',
@@ -223,6 +230,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-mikai.jpg',
     imageAlt: 'An open computer on a light desk, with a notebook and a pencil.',
+    body: [
+      'mikai.blog is this site. The texts are published here, a comment waits for review before it appears, and the archive is laid out to be read.',
+      'Each published text has its own address. A draft stays on the writing side until it is published.',
+    ],
+    points: ['A page for each published text', 'Comments start as pending', 'An archive you can read through'],
   },
   {
     slug: 'automatizacion',
@@ -231,6 +243,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-automatizacion.jpg',
     imageAlt: 'Cards in a row joined by a thread, the last one terracotta.',
+    body: [
+      'This is the work of naming a task that repeats. Once the step has a name, the message goes out on its own.',
+      'The person sets the step, and the send happens from that name.',
+    ],
+    points: ['A repeated task, named', 'The next step runs from that name', 'The message goes out on its own'],
   },
   {
     slug: 'tablero',
@@ -239,6 +256,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-tablero.jpg',
     imageAlt: 'A page with bars drawn in pencil and a ruler on the desk.',
+    body: [
+      'A plain reading of what already happened. The figures stay in the order of the work, on a page you can read at a glance.',
+      'The count that is already there is the page. The reading comes first.',
+    ],
+    points: ['What already happened', 'Figures in the order of the work', 'A page you can read at a glance'],
   },
   {
     slug: 'red',
@@ -247,6 +269,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-redes.jpg',
     imageAlt: 'A network panel with black cables and one terracotta cable.',
+    body: [
+      'Cabling, switches, and a LAN or WLAN you can follow from one end to the other.',
+      'The path is the work: where the cable starts, which switch it meets, and where it arrives. The equipment includes Cisco, Mikrotik, and Alcatel-Lucent.',
+    ],
+    points: ['Cable and switch', 'LAN and WLAN', 'A path you can follow from end to end'],
   },
   {
     slug: 'servidores',
@@ -255,6 +282,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-servidores.jpg',
     imageAlt: 'A dark rack aisle with one warm light among the white ones.',
+    body: [
+      'Windows servers, and the care that keeps the environment standing.',
+      'The work is knowing what is running, what needs an update, and what has to answer when someone asks for it.',
+    ],
+    points: ['Windows servers', 'What is running', 'An environment kept standing'],
   },
 ]
 
@@ -264,6 +296,10 @@ export function lineBySlug(slug: string) {
 
 export function articleBySlug(slug: string) {
   return articles.find((article) => article.slug === slug)
+}
+
+export function workBySlug(slug: string) {
+  return works.find((work) => work.slug === slug)
 }
 
 export function articlesByLine(slug: string) {
