@@ -30,7 +30,6 @@ services:
       dockerfile: Dockerfile.frontend
     volumes:
       - ./frontend/src:/app/src
-      - nextjs_cache:/app/.next
     ports:
       - "3010:3000"
     env_file: .env
@@ -78,7 +77,6 @@ services:
 volumes:
   postgres_data:
   redis_data:
-  nextjs_cache:
 
 networks:
   web:
