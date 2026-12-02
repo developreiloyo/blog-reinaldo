@@ -1,15 +1,12 @@
-import uuid
-from pathlib import Path
-
 from django.conf import settings
 from django.db import models
 
 
 def cover_upload_to(instance, filename):
-    extension = Path(filename).suffix.lower()
-    if extension not in {'.jpg', '.jpeg', '.png', '.webp'}:
-        extension = ''
-    return f'covers/{uuid.uuid4().hex}{extension}'
+    # prepare_cover always passes a uuid4.ext name derived from magic bytes.
+    # For uploads that bypass prepare_cover, the original filename is temporary —
+    # post.save() calls prepare_post() which overwrites it before committing.
+    return f'covers/{filename}'
 
 
 class TimeStampedModel(models.Model):

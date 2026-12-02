@@ -5,12 +5,23 @@
 
 services:
 
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      CONTAINERS: 1
+    networks:
+      - socket-proxy
+    restart: unless-stopped
+
   traefik:
     image: traefik:v3.0
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=web"
+      - "--providers.docker.endpoint=tcp://socket-proxy:2375"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
@@ -21,10 +32,10 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
     networks:
       - web
+      - socket-proxy
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -52,6 +63,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    volumes:
+      - media_data:/app/media
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -62,7 +75,7 @@ services:
       - "traefik.http.routers.backend-www.middlewares=www-to-apex"
       - "traefik.http.routers.backend-www.service=noop@internal"
       # Rutas del backend (prioridad alta)
-      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`))"
+      - "traefik.http.routers.backend.rule=Host(`mikai.blog`) && (PathPrefix(`/api`) || PathPrefix(`/health`) || PathPrefix(`/cms`) || PathPrefix(`/static`) || PathPrefix(`/media`))"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.priority=10"
@@ -152,9 +165,12 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  media_data:
   letsencrypt:
 
 networks:
   web:
   internal:
+    internal: true
+  socket-proxy:
     internal: true

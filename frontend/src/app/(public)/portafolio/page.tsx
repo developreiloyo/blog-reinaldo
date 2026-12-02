@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Link from 'next/link'
+import { CoverImage } from '@/components/cover-image'
 import { works } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -18,18 +19,15 @@ export default function PortfolioPage() {
       <ul className="mt-10 grid gap-2 md:grid-cols-2">
         {works.map((work) => (
           <li key={work.slug} className="bg-[var(--muted)]">
-            <Image
-              src={work.image}
-              alt={work.imageAlt}
-              width={1280}
-              height={720}
-              className="aspect-[16/9] w-full object-cover"
-            />
-            <div className="p-6 md:p-8">
-              <p className="meta">{work.year}</p>
-              <h2 className="display mt-2 text-2xl md:text-3xl">{work.title}</h2>
-              <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">{work.summary}</p>
-            </div>
+            <Link href={`/portafolio/${work.slug}`} className="group block">
+              <CoverImage src={work.image} alt={work.imageAlt} className="aspect-[16/9] w-full object-cover" />
+              <span className="block p-6 md:p-8">
+                <span className="meta">{work.year}</span>
+                <span className="display mt-2 block text-2xl group-hover:text-[var(--accent)] md:text-3xl">{work.title}</span>
+                <span className="mt-3 block text-sm leading-6 text-[var(--muted-foreground)]">{work.summary}</span>
+                <span className="btn-line btn-line-arrow mt-6">Read</span>
+              </span>
+            </Link>
           </li>
         ))}
       </ul>

@@ -61,9 +61,12 @@ pre {
 
 .logo-mark {
   display: block;
-  aspect-ratio: 1024 / 736;
+  aspect-ratio: 3456 / 2695;
   background-color: currentColor;
+  -webkit-mask-image: url("/logo-mikai.png");
   mask-image: url("/logo-mikai.png");
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
@@ -81,6 +84,53 @@ pre {
   font-size: 1.1875rem;
   line-height: 2rem;
   letter-spacing: -0.005em;
+}
+
+.article-html > :first-child {
+  margin-top: 0;
+}
+
+.article-html p,
+.article-html ul,
+.article-html ol,
+.article-html blockquote,
+.article-html pre {
+  margin-top: 1.25rem;
+}
+
+.article-html h2,
+.article-html h3,
+.article-html h4 {
+  font-family: var(--font-playfair), serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 2.5rem;
+}
+
+.article-html h2 {
+  font-size: 1.75rem;
+}
+
+.article-html ul,
+.article-html ol {
+  padding-left: 1.25rem;
+}
+
+.article-html ul {
+  list-style: disc;
+}
+
+.article-html ol {
+  list-style: decimal;
+}
+
+.article-html a {
+  text-decoration: underline;
+}
+
+.article-html pre {
+  overflow-x: auto;
 }
 
 .meta {

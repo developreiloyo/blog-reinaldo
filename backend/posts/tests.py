@@ -4,6 +4,7 @@ from io import BytesIO
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from PIL import Image
 
 from posts.models import Post, Serie
@@ -21,6 +22,16 @@ def jpeg_bytes(description=''):
     else:
         image.save(payload, format='JPEG')
     return payload.getvalue()
+
+
+class MarkdownEditorTests(TestCase):
+    def test_post_admin_keeps_markdown_and_shows_the_editor(self):
+        User.objects.create_superuser('editor@example.com', 'password')
+        self.client.force_login(User.objects.get(email='editor@example.com'))
+        response = self.client.get(reverse('admin:posts_post_add'))
+        self.assertContains(response, 'markdown-editor')
+        self.assertContains(response, 'posts/easymde.min.js')
+        self.assertContains(response, 'La vista previa es una guía')
 
 
 class MarkdownTests(TestCase):

@@ -1,89 +1,67 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
-import Link from 'next/link'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { articleBySlug, articles, lineBySlug, type ArticleBlock } from '@/lib/site'
-
-function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
-  return (
-    <div className="reading mt-8 space-y-5">
-      {blocks.map((block) => {
-        if (block.type === 'h2') {
-          return (
-            <h2 key={block.text} className="display pt-6 text-2xl md:text-3xl">
-              {block.text}
-            </h2>
-          )
-        }
-        if (block.type === 'ul') {
-          return (
-            <ul key={block.items[0]} className="list-disc space-y-2 pl-5">
-              {block.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          )
-        }
-        return <p key={block.text}>{block.text}</p>
-      })}
-    </div>
-  )
-}
+import { CoverImage } from '@/components/cover-image'
+import { ShareLinks } from '@/components/share-links'
+import { pickSuggestions, SuggestedArticles } from '@/components/suggested-articles'
+import { getPost, getPublishedPosts, getRelatedPosts, postMeta } from '@/lib/posts'
 
 type Params = { slug: string }
 
+function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://mikai.blog').replace(/\/$/, '')
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params
-  const article = articleBySlug(slug)
+  const article = await getPost(slug)
   if (!article) return { title: 'Article' }
-  return { title: article.title, description: article.excerpt }
+  return {
+    title: article.seo_title || article.title,
+    description: article.seo_description || article.excerpt,
+    alternates: { canonical: `${siteUrl()}/posts/${article.slug}` },
+  }
 }
 
 export default async function ArticlePage({ params }: { params: Promise<Params> }) {
   const { slug } = await params
-  const article = articleBySlug(slug)
+  const article = await getPost(slug)
   if (!article) notFound()
-  const line = lineBySlug(article.line)
-  const meta = line ? `${line.name} — ${article.date}` : article.date
-  const related = articles.filter((item) => item.slug !== article.slug).slice(0, 3)
+  const related = (await getRelatedPosts(slug)) ?? []
+  const suggested = pickSuggestions(article, related, related.length > 0 ? [] : await getPublishedPosts())
+  const nonce = (await headers()).get('x-nonce') ?? undefined
+  const structured = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.published_at,
+    ...(article.author ? { author: { '@type': 'Person', name: article.author } } : {}),
+    mainEntityOfPage: `${siteUrl()}/posts/${article.slug}`,
+    ...(article.cover ? { image: article.cover } : {}),
+  }
 
   return (
     <div className="shell py-12 md:py-16">
+      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
       <article>
-        <Image
-          src={article.image}
-          alt={article.imageAlt}
-          width={1600}
-          height={900}
-          priority
-          className="aspect-[16/9] w-full object-cover md:aspect-[2/1]"
-        />
+        {article.cover ? (
+          <CoverImage
+            src={article.cover}
+            alt={article.title}
+            priority
+            className="aspect-[16/9] w-full object-cover md:aspect-[2/1]"
+          />
+        ) : null}
         <div className="mt-8 grid items-start gap-12 lg:mt-12 lg:grid-cols-[minmax(0,46rem)_minmax(16rem,1fr)] lg:gap-16">
           <div>
-            <p className="meta">{meta}</p>
+            <p className="meta">{postMeta(article)}</p>
             <h1 className="display mt-4 text-4xl md:text-6xl">{article.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted-foreground)]">{article.excerpt}</p>
-            <ArticleBody blocks={article.body} />
+            <ShareLinks title={article.title} url={`${siteUrl()}/posts/${article.slug}`} />
+            <div className="article-html reading mt-8" dangerouslySetInnerHTML={{ __html: article.content_html ?? '' }} />
           </div>
-          <aside className="border-t border-[var(--line)] pt-8 lg:sticky lg:top-24 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-            <h2 className="meta">Related</h2>
-            <ul className="mt-5 space-y-5">
-              {related.map((item) => (
-                <li key={item.slug}>
-                  <Link href={`/posts/${item.slug}`} className="group block">
-                    <Image
-                      src={item.image}
-                      alt={item.imageAlt}
-                      width={1280}
-                      height={720}
-                      className="aspect-[16/10] w-full object-cover"
-                    />
-                    <span className="display mt-3 block text-xl group-hover:text-[var(--accent)]">{item.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </aside>
+          <SuggestedArticles articles={suggested} />
         </div>
       </article>
     </div>

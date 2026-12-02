@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 
+from posts.views import serve_published_media
+
 
 def health_liveness(request):
     return JsonResponse({'status': 'ok'})
@@ -23,4 +25,6 @@ urlpatterns = [
     path('health/', health_liveness),
     path('health/ready/', health_readiness),
     path('api/auth/', include('usuarios.urls')),
+    path('api/', include('posts.urls')),
+    path('media/<path:path>', serve_published_media),
 ]

@@ -1,11 +1,14 @@
+import logging
+import os
 import re
 import uuid
 from io import BytesIO
-from urllib.parse import urlparse
+from pathlib import Path
 
-import bleach
 import magic
 import markdown
+import nh3
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import Count, F, Q
@@ -15,11 +18,20 @@ from PIL import Image
 
 from posts.models import Post
 
-ALLOWED_TAGS = [
+audit_log = logging.getLogger('posts.audit')
+
+ALLOWED_TAGS = {
     'p', 'br', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote',
     'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
     'a', 'strong', 'em', 'img', 'hr',
-]
+}
+ALLOWED_ATTRS: dict[str, set[str]] = {
+    'a': {'href'},
+    'img': {'src', 'alt'},
+    'code': {'class'},
+    'th': {'align'},
+    'td': {'align'},
+}
 ALLOWED_PROTOCOLS = {'http', 'https', 'mailto'}
 IMAGE_FORMATS = {
     'image/jpeg': ('JPEG', 'jpg'),
@@ -52,35 +64,28 @@ def build_unique_slug(title, instance=None):
     return post.slug
 
 
-def _allow_attribute(tag, name, value):
-    if tag == 'a' and name == 'href':
-        return urlparse(value).scheme in ALLOWED_PROTOCOLS
-    if tag == 'img' and name == 'src':
-        scheme = urlparse(value).scheme
-        return scheme in {'http', 'https'}
-    if tag == 'img' and name == 'alt':
-        return True
+def _attribute_filter(tag: str, name: str, value: str) -> str | None:
     if tag == 'code' and name == 'class':
-        return LANGUAGE_CLASS.fullmatch(value) is not None
+        return value if LANGUAGE_CLASS.fullmatch(value) else None
     if tag in {'th', 'td'} and name == 'align':
-        return value in {'left', 'center', 'right'}
-    return False
+        return value if value in {'left', 'center', 'right'} else None
+    return value
 
 
-def render_markdown(content):
+def render_markdown(content: str) -> str:
     raw_html = markdown.markdown(
         content or '',
         extensions=['extra', 'nl2br', 'sane_lists'],
         output_format='html',
     )
-    clean = bleach.clean(
+    return nh3.clean(
         raw_html,
         tags=ALLOWED_TAGS,
-        attributes=_allow_attribute,
-        protocols=list(ALLOWED_PROTOCOLS),
-        strip=True,
+        attributes=ALLOWED_ATTRS,
+        url_schemes=ALLOWED_PROTOCOLS,
+        attribute_filter=_attribute_filter,
+        link_rel='noopener noreferrer',
     )
-    return re.sub(r'<a\b', '<a rel="noopener noreferrer"', clean, flags=re.IGNORECASE)
 
 
 def validate_cover(post):
@@ -127,9 +132,15 @@ def prepare_post(post):
     prepare_cover(post)
 
 
-def save_post(post):
+def save_post(post, actor_id=None):
+    is_new = post._state.adding
     post.full_clean()
     post.save()
+    audit_log.info(
+        'event=post_%s id=%s slug=%s status=%s author_id=%s actor_id=%s',
+        'created' if is_new else 'updated',
+        post.pk, post.slug, post.status, post.author_id, actor_id,
+    )
     return post
 
 
@@ -144,15 +155,67 @@ def published_posts():
     )
 
 
+def public_posts():
+    return published_posts().select_related('author', 'categoria', 'serie').prefetch_related('tags')
+
+
+def filter_public_posts(*, categoria='', tag='', busqueda=''):
+    queryset = public_posts()
+    if categoria:
+        queryset = queryset.filter(categoria__slug=categoria)
+    if tag:
+        queryset = queryset.filter(tags__slug=tag)
+    if busqueda:
+        queryset = queryset.filter(
+            Q(title__icontains=busqueda) | Q(excerpt__icontains=busqueda) | Q(content__icontains=busqueda)
+        ).distinct()
+    return queryset
+
+
+def featured_posts(limit=5):
+    return public_posts().order_by('-is_pinned', '-view_count', '-published_at')[:limit]
+
+
 def related_posts(post, limit=3):
     tag_ids = list(post.tags.values_list('id', flat=True))
     if not tag_ids:
         return Post.objects.none()
     return (
-        published_posts()
+        public_posts()
         .exclude(pk=post.pk)
         .filter(tags__in=tag_ids)
         .annotate(shared=Count('tags', filter=Q(tags__in=tag_ids), distinct=True))
         .order_by('-shared', '-published_at')
         .distinct()[:limit]
     )
+
+
+def public_author_name(post):
+    return (post.author.name or '').strip()
+
+
+def public_cover_url(post):
+    if not post.cover:
+        return ''
+    base = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+    if not base:
+        hosts = getattr(settings, 'ALLOWED_HOSTS', [])
+        host = next((item for item in hosts if item and item != '*'), '')
+        base = f'https://{host}' if host else ''
+    return f'{base}{post.cover.url}' if base else post.cover.url
+
+
+def published_media_file(relative_path):
+    if not relative_path:
+        return None
+    parts = Path(relative_path).parts
+    if not parts or any(part in {'..', ''} or part.startswith(('/', '\\')) for part in parts):
+        return None
+    root = Path(settings.MEDIA_ROOT).resolve()
+    target = (root / relative_path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        return None
+    stored = target.relative_to(root).as_posix()
+    if not published_posts().filter(cover=stored).exists():
+        return None
+    return target

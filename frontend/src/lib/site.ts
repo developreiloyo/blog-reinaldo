@@ -29,6 +29,8 @@ export type Work = {
   year: string
   image: string
   imageAlt: string
+  body: string[]
+  points: string[]
 }
 
 export const lines: Line[] = [
@@ -50,6 +52,25 @@ export const lines: Line[] = [
 ]
 
 export const articles: Article[] = [
+  {
+    slug: 'scatman-the-flaw-that-became-the-voice',
+    title: 'Scatman: the flaw that became the voice',
+    excerpt: 'John Larkin stuttered his whole life. At 52, the stutter was the reason the world listened.',
+    body: [
+      { type: 'p', text: 'John Paul Larkin stuttered since childhood. It was not something he could hide with practice or effort. When he spoke, the words got stuck, and the silence that followed weighed more than the attempt. For decades he lived with it as a burden, looking for ways to compensate for what he could not control.' },
+      { type: 'p', text: 'What he did with that burden is what makes his story worth telling.' },
+      { type: 'h2', text: 'The way out he found' },
+      { type: 'p', text: 'Jazz gave him a path. Scat, the vocal technique where the voice mimics instruments with syllables that carry no fixed meaning, does not require words to arrive in order. Larkin stuttered when he spoke, but when he sang the syllables came out. He found that in music the flaw did not block anything — it was the style. He spent years playing small clubs, unknown outside those rooms. It was not a meteoric career. It was decades of work before anyone outside the bar heard him.' },
+      { type: 'h2', text: 'At 52' },
+      { type: 'p', text: 'In 1994 he released "Scatman (Ski-Ba-Bop-Ba-Dop-Bop)". He was 52. The song used exactly what had embarrassed him: the broken syllables, the interrupted rhythm, the sound of someone who does not finish the word. Only this time it was intentional, it was music, and it was heard around the world.' },
+      { type: 'ul', items: ['He stuttered since childhood and carried it for decades as shame.', 'He found in scat a way of singing that did not block him.', 'He spent years in obscurity before his first wide release.', 'He was 52 when the world heard him for the first time.'] },
+      { type: 'p', text: 'His story does not say that every flaw becomes a virtue with enough optimism. It says something more concrete: that it is worth looking for the place where what costs you fits in a way no one else can quite do. Larkin found it on stage. Not despite the stutter. With it.' },
+    ],
+    line: 'crecimiento-personal',
+    date: 'December 1, 2026',
+    image: '/covers/cover-scatman.jpg',
+    imageAlt: 'A microphone on a stand against a light background, with a terracotta cable coiled at its base.',
+  },
   {
     slug: 'habitos-para-una-vida-mejor',
     title: 'Habits for a better life',
@@ -192,10 +213,15 @@ export const works: Work[] = [
   {
     slug: 'descubrasul',
     title: 'DescubraSul',
-    summary: 'A web platform for finding places, with the text and SEO of each listing.',
+    summary: 'A web showcase. Each listing has its own page, its own text, and its own SEO.',
     year: '2026',
     image: '/works/work-descubrasul.jpg',
     imageAlt: 'A paper map on a table and a terracotta pin.',
+    body: [
+      'DescubraSul is a web showcase. Each place gets a page of its own, with the text written for that place.',
+      'The other half of the work is the SEO of that page. The title and the description belong to the listing, and they say what the place actually is.',
+    ],
+    points: ['A web showcase', 'One page per place', 'Text written for that listing', 'SEO of its own: title and description'],
   },
   {
     slug: 'mikai',
@@ -204,6 +230,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-mikai.jpg',
     imageAlt: 'An open computer on a light desk, with a notebook and a pencil.',
+    body: [
+      'mikai.blog is this site. The texts are published here, a comment waits for review before it appears, and the archive is laid out to be read.',
+      'Each published text has its own address. A draft stays on the writing side until it is published.',
+    ],
+    points: ['A page for each published text', 'Comments start as pending', 'An archive you can read through'],
   },
   {
     slug: 'automatizacion',
@@ -212,6 +243,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-automatizacion.jpg',
     imageAlt: 'Cards in a row joined by a thread, the last one terracotta.',
+    body: [
+      'This is the work of naming a task that repeats. Once the step has a name, the message goes out on its own.',
+      'The person sets the step, and the send happens from that name.',
+    ],
+    points: ['A repeated task, named', 'The next step runs from that name', 'The message goes out on its own'],
   },
   {
     slug: 'tablero',
@@ -220,6 +256,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-tablero.jpg',
     imageAlt: 'A page with bars drawn in pencil and a ruler on the desk.',
+    body: [
+      'A plain reading of what already happened. The figures stay in the order of the work, on a page you can read at a glance.',
+      'The count that is already there is the page. The reading comes first.',
+    ],
+    points: ['What already happened', 'Figures in the order of the work', 'A page you can read at a glance'],
   },
   {
     slug: 'red',
@@ -228,6 +269,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-redes.jpg',
     imageAlt: 'A network panel with black cables and one terracotta cable.',
+    body: [
+      'Cabling, switches, and a LAN or WLAN you can follow from one end to the other.',
+      'The path is the work: where the cable starts, which switch it meets, and where it arrives. The equipment includes Cisco, Mikrotik, and Alcatel-Lucent.',
+    ],
+    points: ['Cable and switch', 'LAN and WLAN', 'A path you can follow from end to end'],
   },
   {
     slug: 'servidores',
@@ -236,6 +282,11 @@ export const works: Work[] = [
     year: '2026',
     image: '/works/work-servidores.jpg',
     imageAlt: 'A dark rack aisle with one warm light among the white ones.',
+    body: [
+      'Windows servers, and the care that keeps the environment standing.',
+      'The work is knowing what is running, what needs an update, and what has to answer when someone asks for it.',
+    ],
+    points: ['Windows servers', 'What is running', 'An environment kept standing'],
   },
 ]
 
@@ -245,6 +296,10 @@ export function lineBySlug(slug: string) {
 
 export function articleBySlug(slug: string) {
   return articles.find((article) => article.slug === slug)
+}
+
+export function workBySlug(slug: string) {
+  return works.find((work) => work.slug === slug)
 }
 
 export function articlesByLine(slug: string) {
