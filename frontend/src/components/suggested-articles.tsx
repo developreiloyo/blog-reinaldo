@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CoverImage } from '@/components/cover-image'
 import type { PublicPost } from '@/lib/posts'
 
 export function pickSuggestions(article: PublicPost, related: PublicPost[], published: PublicPost[]) {
@@ -18,8 +19,9 @@ export function SuggestedArticles({ articles }: { articles: PublicPost[] }) {
       <ul className="mt-5 space-y-3">
         {articles.map((item) => (
           <li key={item.slug}>
-            <Link href={`/posts/${item.slug}`} className="text-sm leading-6 hover:text-[var(--accent)]">
-              {item.title}
+            <Link href={`/posts/${item.slug}`} className="group grid grid-cols-[4.5rem_1fr] items-center gap-3">
+              <CoverImage src={item.cover} alt="" sizes="72px" className="aspect-[4/3] w-full object-cover" />
+              <span className="text-sm leading-6 group-hover:text-[var(--accent)]">{item.title}</span>
             </Link>
           </li>
         ))}
